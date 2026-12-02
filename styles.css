@@ -1060,12 +1060,17 @@ input[type="range"].toon-range::-webkit-slider-thumb {
 .mt-auto { margin-top: auto; }
 .sub-tabs { display: flex; gap: 6px; }
 .hint-bar { font: 500 11px/1.2 var(--font-mono); color: var(--dim); }
+/* Same two-colour gradient as the cover title (.hero-title).
+   It takes all the space left under the cards and sits in the middle of it. */
 .finale-thanks {
-  text-align: center;
-  padding: 12px 14px;
-  border-top: 1px solid var(--line);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ink);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
