@@ -41,10 +41,10 @@ In WebGL 2, each frame flows from left to right through cartoon and CRT passes u
 - **Cue:** `03:00 – 03:50` ｜ 慢拉滑杆 `0 → 8`（多留时间看画面变化），按住 `Hold: Original` 2 秒
 
 **EN:**
-Watch the CRT look build from zero to eight on a still frame — from pixelation and color bleed to scanlines, glow, curved glass, and light noise. Holding original shows the overall difference. Now let's inspect the first two layers.
+Watch the CRT look build from zero to eight on a still frame. Each layer copies one physical flaw of an old TV — chunky pixels, few colors, color bleed, scanlines, glow, curved glass, and static. Holding original shows the overall difference. For every layer I will answer two questions: why we want it, and what we actually do to the signal.
 
 **CN:**
-先直接看 8 层 CRT 从 0 叠到 8 的效果——从像素化、色度模糊，到扫描线、辉光、曲屏和轻微噪点。按住原图对比一下。下面拆开看前两层。
+先看 8 层 CRT 从 0 叠到 8 的效果。每一层都在复刻老电视的一个物理缺陷——大颗粒像素、颜色少、串色、扫描线、辉光、曲面玻璃和雪花噪点。按住原图对比一下。接下来每一层我都回答两个问题：为什么要做它，以及我们对信号做了什么。
 
 ---
 
@@ -52,14 +52,14 @@ Watch the CRT look build from zero to eight on a still frame — from pixelation
 - **Cue:** `03:50 – 04:55` ｜ 左侧勾 `Box Prefilter`（停顿看波带片变化）；右侧切 `Bayer 4×4`（停顿看误差频谱）
 
 **EN:**
-On the left, pixelation with block size `b` lowers Nyquist to `1/(2b)`, folding fine zone-plate rings into false patterns. Turning on `Box Prefilter` applies a sinc low-pass first and clears up the aliasing.
+Layer 1, pixelation. Why: old consoles had very low resolution, and we want those chunky pixels. What we do: cut the image into `b`-by-`b` blocks and show one color per block. That is downsampling, so Nyquist drops to `1/(2b)` and the fine rings fold into false patterns. So we turn on `Box Prefilter` — averaging each block first is a sinc low-pass, and the false rings go away.
 
-On the right, 2-bit quantization creates flat bands. Turning on 4-by-4 Bayer dither keeps total error the same — look at the spectrum below: it simply shifts error from low frequencies up to `1/4` and `1/2`.
+Layer 2, quantization. Why: old hardware could show only a few colors, and we want that limited palette without ugly flat bands. What we do: round each channel to 2 bits, but add a 4-by-4 Bayer pattern before rounding. Total error stays the same — look at the spectrum below: it just moves from low frequencies up to `1/4` and `1/2`, where the eye hardly notices.
 
 **CN:**
-左边像素化把奈奎斯特上限降到 `1/(2b)`，波带片上的高频折叠成假圆环；勾上 `Box Prefilter` 先做 sinc 低通平均，混叠明显消失。
+第 1 层，像素化。为什么做：老游戏机分辨率很低，我们要的就是那种大颗粒像素。做了什么：把画面切成 `b×b` 的块，每块只显示一个颜色。这其实是降采样，奈奎斯特上限降到 `1/(2b)`，细圆环会折叠成假花纹。所以勾上 `Box Prefilter`——先对每块取平均，相当于 sinc 低通，假圆环就消失了。
 
-右边 2 比特量化会产生色带；打开 4×4 Bayer 抖动，总误差不变，看下方频谱——只是把误差从低频搬到了高频 `1/4` 和 `1/2`。
+第 2 层，量化。为什么做：老硬件只能显示很少的颜色，我们要这种有限色板的感觉，但不要难看的色带。做了什么：把每个通道取整到 2 比特，但取整前先加一张 4×4 Bayer 图案。总误差不变，看下方频谱——只是把误差从低频搬到了 `1/4` 和 `1/2`，人眼几乎察觉不到。
 
 ---
 
@@ -67,14 +67,14 @@ On the right, 2-bit quantization creates flat bands. Turning on 4-by-4 Bayer dit
 - **Cue:** `04:55 – 06:00` ｜ 慢拖 `σ` 看频谱收窄，再切 `CRT 4 · Aberration` 停顿看相量图
 
 **EN:**
-In layer 3, analog TV gives color less bandwidth than brightness. A horizontal Gaussian on chroma squeezes only the chroma spectrum into a vertical band while luma stays sharp.
+Layer 3, chroma blur. Why: analog TV gave color much less bandwidth than brightness, so colors bleed sideways while edges stay crisp — we want that soft, smeared color. What we do: split the image into luma and chroma, blur only the chroma with a horizontal Gaussian, then recombine. Only the chroma spectrum shrinks to a vertical band; luma stays sharp.
 
-In layer 4, shifting red and blue changes only single-channel phase, not magnitude. Yet combined luma still loses highs, because the shifted RGB phases oppose each other and partially cancel.
+Layer 4, chromatic aberration. Why: in a real tube the three electron beams never line up perfectly, which gives red and blue fringes at edges. What we do: shift red one way, blue the other way, and leave green in place. By the shift theorem each channel changes only in phase, not magnitude — but in the combined luma the shifted channels partly cancel at high frequency, so the picture looks slightly softer.
 
 **CN:**
-第 3 层模拟电视压缩色度带宽：横向高斯低通只把色度频谱压成竖带，亮度细节保持清晰。
+第 3 层，色度模糊。为什么做：模拟电视给颜色的带宽远小于亮度，所以颜色会横向渗开，而轮廓依然清楚——我们要的就是这种柔和的串色。做了什么：把画面拆成亮度和色度，只对色度做横向高斯模糊，再合回去。只有色度频谱被压成一条竖带，亮度保持清晰。
 
-第 4 层色差平移红蓝通道，单通道只改相位不改幅度，但合成亮度时错位的 RGB 在高频相位相反、互相抵消，导致亮度高频衰减。
+第 4 层，色差。为什么做：真实显像管的三束电子束不可能完全对齐，边缘会出现红蓝色边。做了什么：红色向一边平移，蓝色向另一边平移，绿色不动。由平移定理，单个通道只改相位、不改幅度；但合成亮度时错开的通道在高频互相抵消，所以画面会略微变软。
 
 ---
 
@@ -82,26 +82,34 @@ In layer 4, shifting red and blue changes only single-channel phase, not magnitu
 - **Cue:** `06:00 – 07:00` ｜ 指 `±1/4` 绿圈 → 点 `P = 8`（停顿 2 秒）→ 切 `Square`（停顿 2 秒）
 
 **EN:**
-Scanlines multiply the image vertically by a cosine of period `P`, copying the spectrum to `±1/P`. Watch the green circles at `±1/4`: clicking `P = 8` pulls those peaks halfway inward to `±1/8`. Switching to `Square` adds `±3/P` odd harmonics right away, and the RGB mask adds horizontal copies.
+Layer 5, scanlines. Why: a CRT draws the picture line by line with dark gaps in between, on top of RGB phosphor stripes — the most recognizable part of the look. What we do: multiply the image by a vertical cosine of period `P`. By the modulation theorem, multiplying in space copies the spectrum to `±1/P`. Watch the green circles at `±1/4`: clicking `P = 8` pulls those peaks halfway inward to `±1/8`. Switching to `Square` adds `±3/P` odd harmonics right away, and the RGB mask does the same thing horizontally.
 
 **CN:**
-扫描线在竖直方向乘以周期 `P` 的余弦，把原频谱复制到 `±1/P`。看右边 `±1/4` 的绿圈——点 `P = 8`，亮点立刻向中心缩一半到 `±1/8`；切成方波，马上冒出 `±3/P` 奇次谐波，横向点阵则产生水平复制。
+第 5 层，扫描线。为什么做：CRT 是一行一行画出来的，行与行之间有暗缝，再加上红绿蓝荧光条——这是老电视最有辨识度的特征。做了什么：让画面在竖直方向乘以一个周期为 `P` 的余弦。由调制定理，空间域相乘会把频谱复制到 `±1/P`。看右边 `±1/4` 的绿圈——点 `P = 8`，亮点立刻向中心缩一半到 `±1/8`；切成方波，马上冒出 `±3/P` 奇次谐波；RGB 点阵在水平方向做的是同一件事。
 
 ---
 
 ## Slide 08 · CRT 6–8: Glow, Barrel & White Noise（辉光、畸变与噪声）
-- **Cue:** `07:00 – 07:30` ｜ 扫过三张动画图，轻拖一下 `Curvature κ`
+- **Cue:** `07:00 – 07:50` ｜ 逐张指三张动画图（每张先说目的再说做法），轻拖一下 `Curvature κ`
 
 **EN:**
-Three quick wrap-up layers. Glow splits a 49-by-49 Gaussian into two 1D passes — 98 taps instead of 2,401, 24.5 times faster. Barrel resampling stretches the center to lower frequency and squeezes corners to raise it, plus a vignette. And summing two uniform noises gives a flat white floor by Wiener–Khinchin, with gentle flicker. Next, let's switch to cartoon.
+Layer 6, glow. Why: bright phosphors spill light onto their neighbors, so highlights get a soft halo. What we do: keep only the bright pixels, blur them with a Gaussian, and add the result back. The 49-by-49 kernel is split into two 1D passes — 98 taps instead of 2,401.
+
+Layer 7, barrel and vignette. Why: the glass of a tube is curved and its corners are darker. What we do: resample every pixel through a radial warp and darken toward the edges — the center is stretched to lower frequency and the corners are squeezed to higher.
+
+Layer 8, noise and flicker. Why: an analog signal is never clean, and a little static makes the picture feel alive. What we do: add the sum of two uniform noises on every frame, plus a slight brightness flicker. By Wiener–Khinchin, white noise raises a flat floor across the whole spectrum. Next, let's switch to cartoon.
 
 **CN:**
-快速过完 CRT 后三层：辉光把 49×49 高斯拆成横竖两次一维卷积，从 2401 降到 98 次采样，提速 24.5 倍；桶形畸变中心放大降频、四角压缩升频并加暗角；两均匀噪声相加成三角分布，由维纳–辛钦定理抬起平坦白噪声底。下面看卡通效果。
+第 6 层，辉光。为什么做：亮的荧光粉会把光溢到周围，高光处有一圈柔和的光晕。做了什么：只保留亮的像素，做高斯模糊，再加回原图。49×49 的核拆成横竖两次一维卷积，采样从 2401 次降到 98 次。
+
+第 7 层，桶形畸变和暗角。为什么做：显像管的玻璃是弯的，四角也更暗。做了什么：用径向变形对每个像素重新采样，并向边缘压暗——中心被拉伸、频率降低，四角被压缩、频率升高。
+
+第 8 层，噪声和闪烁。为什么做：模拟信号从来不干净，一点雪花让画面更有生气。做了什么：每帧加上两个均匀噪声之和，再加轻微的亮度闪烁。由维纳–辛钦定理，白噪声会把整个频谱抬起一层平坦的底。下面看卡通效果。
 
 ---
 
 ## Slide 09 · Anime Cartoon: 0 → 5 Live Build（卡通逐层演示）
-- **Cue:** `07:30 – 08:20` ｜ 慢拉滑杆 `0 → 5`（留时间看画面），按住 `Hold: Original`，闪切 `Route B`
+- **Cue:** `07:50 – 08:40` ｜ 慢拉滑杆 `0 → 5`（留时间看画面），按住 `Hold: Original`，闪切 `Route B`
 
 **EN:**
 Watch the 5 cartoon layers stack on the live 3D scene — smoothing, flat bands, saturation, halftone dots, and outlines. Route A is pure post-processing on the frame and geometry buffers, so it works anywhere. Toggling Route B bakes two-tone lighting inside the 3D shader for comparison.
@@ -112,7 +120,7 @@ Watch the 5 cartoon layers stack on the live 3D scene — smoothing, flat bands,
 ---
 
 ## Slide 10 · Cartoon 1–4: Kuwahara & Stylization（保边滤波与风格化）
-- **Cue:** `08:20 – 09:25` ｜ 停顿看四象限扫过红蓝边界；右侧依次点 `Banding`、`Saturation`、`Halftone`
+- **Cue:** `08:40 – 09:45` ｜ 停顿看四象限扫过红蓝边界；右侧依次点 `Banding`、`Saturation`、`Halftone`
 
 **EN:**
 On the left, Kuwahara compares four quadrants around each pixel and outputs the flattest one. Any quadrant crossing the edge gets high variance and loses, keeping edges sharp — and making the filter nonlinear.
@@ -127,7 +135,7 @@ On the right: banding quantizes value while keeping hue fixed; saturation scales
 ---
 
 ## Slide 11 · Cartoon 5: Geometry Outlines & 1/z（几何描边与 1/z）
-- **Cue:** `09:25 – 10:30` ｜ 依次点 `Luma Fallback`（停顿看误报）、`Normal Sobel`、`1/z Laplacian`，切回 `Geometry Ink`
+- **Cue:** `09:45 – 10:50` ｜ 依次点 `Luma Fallback`（停顿看误报）、`Normal Sobel`、`1/z Laplacian`，切回 `Geometry Ink`
 
 **EN:**
 Clicking `Luma Fallback` shows why brightness edges fail — spots and shadows turn into noisy lines. Instead, `Normal Sobel` catches creases and `1/z Laplacian` catches silhouettes. On the left, raw depth `z` curves on flat ground and triggers false edges, whereas `1/z` is strictly linear on perspective planes, so its Laplacian is zero on the floor and fires only at real silhouettes.
@@ -138,7 +146,7 @@ Clicking `Luma Fallback` shows why brightness edges fail — spots and shadows t
 ---
 
 ## Slide 12 · Verification, Results & Unified Map（验证与大一统）
-- **Cue:** `10:30 – 11:55` ｜ 扫过左侧 `16/16 PASSED`、右侧 5 组对比条和底部 7 条规律
+- **Cue:** `10:50 – 12:15` ｜ 扫过左侧 `16/16 PASSED`、右侧 5 组对比条和底部 7 条规律
 
 **EN:**
 On the left, all 16 GPU identity tests pass with zero differing pixels, and 720p cartoon runs in about 9 milliseconds on an RTX 5070 Ti. On the right, all five spectral readings match theory — scanlines 9.4% to 41.9%, Kuwahara 58.6% to 5.3%, and saturation `1.78×` versus `1.82×` with clamping. Below, all 13 layers reduce to 7 core course relationships.
@@ -149,7 +157,7 @@ On the left, all 16 GPU identity tests pass with zero differing pixels, and 720p
 ---
 
 ## Slide 13 · Live Finale: Anime on Retro TV（终场与结语）
-- **Cue:** `11:55 – 13:10` ｜ 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾
+- **Cue:** `12:15 – 13:30` ｜ 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾
 
 **EN:**
 Finally, here are all 13 layers running together — anime on a retro TV. Two distinct visual styles both break down into 13 textbook signal-processing steps, measurable live in 2D FFT. A few limits: tested on one discrete GPU, no 3D anti-aliasing, and 2D images fall back to luma edges. Runtime uses zero libraries or AI; Claude assisted with code and report drafting under my direction. Thank you — happy to take questions.
