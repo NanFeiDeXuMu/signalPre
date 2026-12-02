@@ -137,19 +137,8 @@ Clicking `Luma Fallback` shows why brightness edges fail — spots and shadows t
 
 ---
 
-## Slide 12 · Spectral Engine: 2D FFT & Hann Window（2D FFT 与加窗）
-- **Cue:** `10:30 – 11:20` ｜ 点 `Hann Window (ON)`（停顿 2 秒看十字消失）→ 点 `Verify FFT vs DFT`
-
-**EN:**
-On the right is our 5-stage hand-written radix-2 2D FFT pipeline. On the left, without windowing, border jumps create a bright cross. Clicking `Hann Window (ON)` tapers the edges to zero and clears the cross right away. Clicking `Verify FFT vs DFT` checks our FFT against direct `O(N²)` DFT live, with error under `1e-13`.
-
-**CN:**
-右边是手写五步基-2 二维 FFT 流程。左边没加窗时，边界突变拉出刺眼白十字；点开 `Hann Window (ON)` 边缘平滑归零，十字立刻消失。再点 `Verify FFT vs DFT`，现场校验与直接 DFT 误差小于 `1e-13`。
-
----
-
-## Slide 13 · Verification, Results & Unified Map（验证与大一统）
-- **Cue:** `11:20 – 12:45` ｜ 扫过左侧 `16/16 PASSED`、右侧 5 组对比条和底部 7 条规律
+## Slide 12 · Verification, Results & Unified Map（验证与大一统）
+- **Cue:** `10:30 – 11:55` ｜ 扫过左侧 `16/16 PASSED`、右侧 5 组对比条和底部 7 条规律
 
 **EN:**
 On the left, all 16 GPU identity tests pass with zero differing pixels, and 720p cartoon runs in about 9 milliseconds on an RTX 5070 Ti. On the right, all five spectral readings match theory — scanlines 9.4% to 41.9%, Kuwahara 58.6% to 5.3%, and saturation `1.78×` versus `1.82×` with clamping. Below, all 13 layers reduce to 7 core course relationships.
@@ -159,11 +148,22 @@ On the left, all 16 GPU identity tests pass with zero differing pixels, and 720p
 
 ---
 
-## Slide 14 · Live Finale: Anime on Retro TV（终场与结语）
-- **Cue:** `12:45 – 14:00` ｜ 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾
+## Slide 13 · Live Finale: Anime on Retro TV（终场与结语）
+- **Cue:** `11:55 – 13:10` ｜ 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾
 
 **EN:**
 Finally, here are all 13 layers running together — anime on a retro TV. Two distinct visual styles both break down into 13 textbook signal-processing steps, measurable live in 2D FFT. A few limits: tested on one discrete GPU, no 3D anti-aliasing, and 2D images fall back to luma edges. Runtime uses zero libraries or AI; Claude assisted with code and report drafting under my direction. Thank you — happy to take questions.
 
 **CN:**
 最后是全部 13 层同开的实时画面——老电视里的动画片。两种风格都可以拆成 13 个课本信号处理步骤，并在二维频域实时验证。几点局限：目前仅测了一块独显、3D 无抗锯齿、2D 图片退回亮度描边。运行时零第三方库和 AI，开发阶段在我的指导下由 Claude 辅助生成代码与报告初稿。谢谢大家，欢迎提问！
+
+---
+
+## Backup（结尾页之后）· Spectral Engine: 2D FFT & Hann Window（2D FFT 与加窗）
+- **Cue:** 备用页，问答时用 ｜ 点 `Hann Window (ON)`（停顿 2 秒看十字消失）→ 点 `Verify FFT vs DFT`
+
+**EN:**
+On the right is our 5-stage hand-written radix-2 2D FFT pipeline. On the left, without windowing, border jumps create a bright cross. Clicking `Hann Window (ON)` tapers the edges to zero and clears the cross right away. Clicking `Verify FFT vs DFT` checks our FFT against direct `O(N²)` DFT live, with error under `1e-13`.
+
+**CN:**
+右边是手写五步基-2 二维 FFT 流程。左边没加窗时，边界突变拉出刺眼白十字；点开 `Hann Window (ON)` 边缘平滑归零，十字立刻消失。再点 `Verify FFT vs DFT`，现场校验与直接 DFT 误差小于 `1e-13`。

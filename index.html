@@ -732,81 +732,12 @@
     </section>
 
     <!-- ================================================================
-         SLIDE 12 · EXPLAIN PANEL: HAND-WRITTEN 2D FFT & HANN WINDOW
-         ================================================================ -->
-    <section class="slide" id="s12" data-act="verify" data-act-label="Act V · FFT & Verification" data-title="Spectral Engine: 2D FFT & Hann Window" data-cn="原理面板内部：手写基-2 FFT 与加窗" data-target="680">
-      <div class="s-head">
-        <div>
-          <div class="s-kicker">11 · Explain Panel Engine</div>
-          <h2 class="s-title">Hand-Written Radix-2 2D FFT &amp; Hann Window</h2>
-        </div>
-      </div>
-      <div class="s-body">
-        <div class="grid-55-45">
-          <!-- Left: Live Hann Window ON/OFF Leakage Experiment -->
-          <div class="card gold-accent">
-            <div class="card-h">
-              <span>Live Spectral Leakage Experiment</span>
-              <span class="badge gold" id="s12-win-badge">HANN WINDOW: ON</span>
-            </div>
-            <div style="display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 12px; flex: 1; align-items: center;">
-              <div class="col" style="height: 100%;">
-                <div class="gl-frame" style="flex: 1;">
-                  <div class="gl-slot" id="slot-s12"></div>
-                  <div class="gl-badge">INPUT PATCH</div>
-                </div>
-                <div class="plot-box">
-                  <canvas id="s12-win-curve" width="210" height="88"></canvas>
-                  <div class="plot-cap" id="s12-win-cap">Hann taper to 0</div>
-                </div>
-              </div>
-              <div class="plot-box" style="height: 100%; justify-content: center;">
-                <canvas id="s12-fft" width="335" height="335"></canvas>
-                <div class="plot-cap" id="s12-fft-cap">2D Magnitude Spectrum (dashed f = 1/8)</div>
-              </div>
-            </div>
-            <div class="ctrl-row">
-              <button class="btn warn" id="s12-rect-btn">Rectangular (OFF)</button>
-              <button class="btn toon active" id="s12-hann-btn">Hann Window (ON)</button>
-              <div style="flex:1;"></div>
-              <button class="btn sm" id="s12-src-toggle">Game / Test</button>
-            </div>
-          </div>
-
-          <!-- Right: 5-Stage FFT Pipeline & Live Direct DFT Verification -->
-          <div class="col">
-            <div class="card" style="flex: 1;">
-              <div class="card-h"><span>5-Stage Spectral Pipeline</span></div>
-              <div class="step-list">
-                <div class="step-item on"><span class="step-num">1</span><div class="step-name">Center Crop (512² still / 256² live)</div><span class="step-tag">~25 ms</span></div>
-                <div class="step-item on"><span class="step-num">2</span><div class="step-name">Extract Y or R−Y &amp; Remove Mean</div><span class="step-tag">Zero DC</span></div>
-                <div class="step-item on"><span class="step-num">3</span><div class="step-name">Multiply 2D Hann Window</div><span class="step-tag">No Cross</span></div>
-                <div class="step-item on"><span class="step-num">4</span><div class="step-name">Separable Radix-2 Cooley–Tukey FFT</div><span class="step-tag">O(N² log N)</span></div>
-                <div class="step-item on"><span class="step-num">5</span><div class="step-name">Shared-Scale dB Map &amp; HF Energy</div><span class="step-tag">f &gt; 1/8</span></div>
-              </div>
-            </div>
-
-            <div class="card toon-accent">
-              <div class="card-h">
-                <span>Numerical Accuracy Check</span>
-                <button class="btn sm primary" id="s12-dft-btn">Verify FFT vs DFT</button>
-              </div>
-              <div class="fft-stat" id="s12-dft-out">
-                Verify hand-written radix-2 FFT against exact O(N²) DFT (&lt; 1e-13).
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================
          SLIDE 13 · VERIFICATION, RESULTS & UNIFIED MAP
          ================================================================ -->
-    <section class="slide" id="s13" data-act="verify" data-act-label="Act V · FFT & Verification" data-title="Verification, Results & Unified Map" data-cn="16 项零误差自检、实测与定理大一统" data-target="765">
+    <section class="slide" id="s13" data-act="verify" data-act-label="Act V · Verification" data-title="Verification, Results & Unified Map" data-cn="16 项零误差自检、实测与定理大一统" data-target="715">
       <div class="s-head">
         <div>
-          <div class="s-kicker">12 · Results &amp; Synthesis</div>
+          <div class="s-kicker">11 · Results &amp; Synthesis</div>
           <h2 class="s-title">Verification, Measured Results &amp; Unified Map</h2>
         </div>
       </div>
@@ -818,6 +749,7 @@
               <span>Live GPU Identity Self-Test (16 Cases)</span>
               <button class="btn sm primary" id="s13-run-btn">▶ Run</button>
             </div>
+            <div class="card-why"><b>Why:</b> prove every shader is exact. With settings that should do nothing, the output must equal the input, pixel for pixel.</div>
             <div class="selftest-grid" id="s13-grid"></div>
             <div class="ctrl-row mt-auto" style="justify-content: space-between;">
               <span class="hint-bar" id="s13-status">Zero-effect params → 0 differing pixels</span>
@@ -832,6 +764,7 @@
               <span>Measured vs Theory</span>
               <span class="badge crt">Report Table 3</span>
             </div>
+            <div class="card-why"><b>Why:</b> check that each layer changes the spectrum the way theory predicts. Bars are scaled per row; compare before and after within a row.</div>
             <div class="col" style="gap: 11px; justify-content: center; flex: 1;" id="s13-metrics">
               <div class="metric-row" data-b="9.4" data-a="41.9">
                 <div><strong>Scanlines</strong><div class="metric-sub">HF share</div></div>
@@ -869,6 +802,7 @@
             <span>Grand Synthesis · 13 Layers → 7 Signal-Processing Dualities</span>
             <span class="mono" id="s13-map-note" style="font-size: 11px; color: var(--gold);">Hover any duality</span>
           </div>
+          <div class="card-why"><b>Why:</b> show that two very different looks use only seven relationships from the course.</div>
           <div class="map-grid" id="s13-map"></div>
         </div>
       </div>
@@ -877,10 +811,10 @@
     <!-- ================================================================
          SLIDE 14 · GRAND FINALE & CONCLUSION
          ================================================================ -->
-    <section class="slide" id="s14" data-act="intro" data-act-label="Act VI · Finale" data-title="Live Finale: Anime on Retro TV" data-cn="终场实景演示与总结" data-target="840">
+    <section class="slide" id="s14" data-act="intro" data-act-label="Act VI · Finale" data-title="Live Finale: Anime on Retro TV" data-cn="终场实景演示与总结" data-target="790">
       <div class="s-head">
         <div>
-          <div class="s-kicker">13 · Live Finale &amp; Conclusion</div>
+          <div class="s-kicker">12 · Live Finale &amp; Conclusion</div>
           <h2 class="s-title">Anime on Retro TV — All 13 Layers Live</h2>
         </div>
       </div>
@@ -925,6 +859,78 @@
             </div>
 
             <div class="finale-thanks mt-auto">Thank You!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         BACKUP SLIDE (after the finale) · 2D FFT & HANN WINDOW
+         ================================================================ -->
+    <section class="slide" id="s12" data-act="verify" data-act-label="Backup · FFT &amp; Hann Window" data-title="Spectral Engine: 2D FFT & Hann Window" data-cn="原理面板内部：手写基-2 FFT 与加窗" data-target="840">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">Backup · Explain Panel Engine</div>
+          <h2 class="s-title">Hand-Written Radix-2 2D FFT &amp; Hann Window</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-55-45">
+          <!-- Left: Live Hann Window ON/OFF Leakage Experiment -->
+          <div class="card gold-accent">
+            <div class="card-h">
+              <span>Live Spectral Leakage Experiment</span>
+              <span class="badge gold" id="s12-win-badge">HANN WINDOW: ON</span>
+            </div>
+            <div class="card-why"><b>Why:</b> show that the spectrum is free of artefacts. Without a window, the patch edges draw a false bright cross.</div>
+            <div style="display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 12px; flex: 1; align-items: center;">
+              <div class="col" style="height: 100%;">
+                <div class="gl-frame" style="flex: 1;">
+                  <div class="gl-slot" id="slot-s12"></div>
+                  <div class="gl-badge">INPUT PATCH</div>
+                </div>
+                <div class="plot-box">
+                  <canvas id="s12-win-curve" width="210" height="88"></canvas>
+                  <div class="plot-cap" id="s12-win-cap">Hann taper to 0</div>
+                </div>
+              </div>
+              <div class="plot-box" style="height: 100%; justify-content: center;">
+                <canvas id="s12-fft" width="335" height="335"></canvas>
+                <div class="plot-cap" id="s12-fft-cap">2D Magnitude Spectrum (dashed f = 1/8)</div>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn warn" id="s12-rect-btn">Rectangular (OFF)</button>
+              <button class="btn toon active" id="s12-hann-btn">Hann Window (ON)</button>
+              <div style="flex:1;"></div>
+              <button class="btn sm" id="s12-src-toggle">Game / Test</button>
+            </div>
+          </div>
+
+          <!-- Right: 5-Stage FFT Pipeline & Live Direct DFT Verification -->
+          <div class="col">
+            <div class="card" style="flex: 1;">
+              <div class="card-h"><span>5-Stage Spectral Pipeline</span></div>
+              <div class="card-why"><b>Why:</b> show how one frame becomes the spectrum seen on every earlier slide.</div>
+              <div class="step-list">
+                <div class="step-item on"><span class="step-num">1</span><div class="step-name">Center Crop (512² still / 256² live)</div><span class="step-tag">~25 ms</span></div>
+                <div class="step-item on"><span class="step-num">2</span><div class="step-name">Extract Y or R−Y &amp; Remove Mean</div><span class="step-tag">Zero DC</span></div>
+                <div class="step-item on"><span class="step-num">3</span><div class="step-name">Multiply 2D Hann Window</div><span class="step-tag">No Cross</span></div>
+                <div class="step-item on"><span class="step-num">4</span><div class="step-name">Separable Radix-2 Cooley–Tukey FFT</div><span class="step-tag">O(N² log N)</span></div>
+                <div class="step-item on"><span class="step-num">5</span><div class="step-name">Shared-Scale dB Map &amp; HF Energy</div><span class="step-tag">f &gt; 1/8</span></div>
+              </div>
+            </div>
+
+            <div class="card toon-accent">
+              <div class="card-h">
+                <span>Numerical Accuracy Check</span>
+                <button class="btn sm primary" id="s12-dft-btn">Verify FFT vs DFT</button>
+              </div>
+              <div class="card-why"><b>Why:</b> confirm the hand-written FFT gives the right numbers, by comparing it with the DFT definition.</div>
+              <div class="fft-stat" id="s12-dft-out">
+                Verify hand-written radix-2 FFT against exact O(N²) DFT (&lt; 1e-13).
+              </div>
+            </div>
           </div>
         </div>
       </div>

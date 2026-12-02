@@ -67,20 +67,20 @@
       cn: '点 Luma Fallback 能看到纯亮度边缘会被白点和阴影干扰。我们改用 Normal Sobel 勾折角、1/z Laplacian 勾轮廓。看左边：平地上的 z 是弯曲的，二阶差分会误报；而透视下 1/z 是线性函数，平地上拉普拉斯恒为零，只在真实轮廓触发。',
     },
     {
-      cue: '10:30 – 11:20 · 点 Hann Window (ON)（停顿 2 秒看十字消失）→ 点 Verify FFT vs DFT',
-      en: 'On the right is our 5-stage hand-written radix-2 2D FFT pipeline. On the left, without windowing, border jumps create a bright cross. Clicking Hann Window (ON) tapers the edges to zero and clears the cross right away. Clicking Verify FFT vs DFT checks our FFT against direct O(N²) DFT live, with error under 1e-13.',
-      cn: '右边是手写五步基-2 二维 FFT 流程。左边没加窗时，边界突变拉出刺眼白十字；点开 Hann Window (ON) 边缘平滑归零，十字立刻消失。再点 Verify FFT vs DFT，现场校验与直接 DFT 误差小于 1e-13。',
-    },
-    {
-      cue: '11:20 – 12:45 · 扫过左侧 16/16 PASSED、右侧 5 组对比条和底部 7 条规律',
+      cue: '10:30 – 11:55 · 扫过左侧 16/16 PASSED、右侧 5 组对比条和底部 7 条规律',
       en: 'On the left, all 16 GPU identity tests pass with zero differing pixels, and 720p cartoon runs in about 9 milliseconds on an RTX 5070 Ti. On the right, all five spectral readings match theory — scanlines 9.4% to 41.9%, Kuwahara 58.6% to 5.3%, and saturation 1.78× versus 1.82× with clamping. Below, all 13 layers reduce to 7 core course relationships.',
       cn: '左边 16 项 GPU 恒等自检全部 0 像素差异，720p 卡通帧时约 9 毫秒（RTX 5070 Ti）。右边 5 组频域实测均符合理论，比如扫描线 9.4% 升至 41.9%、饱和度 1.78 倍贴近 1.82 倍。底部将全部 13 层收束为课上的 7 条核心关系。',
     },
     {
-      cue: '12:45 – 14:00 · 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾',
+      cue: '11:55 – 13:10 · 停顿 3 秒让观众欣赏 13 层全开画面，再做简短收尾',
       en: 'Finally, here are all 13 layers running together — anime on a retro TV. Two distinct visual styles both break down into 13 textbook signal-processing steps, measurable live in 2D FFT. A few limits: tested on one discrete GPU, no 3D anti-aliasing, and 2D images fall back to luma edges. Runtime uses zero libraries or AI; Claude assisted with code and report drafting under my direction. Thank you — happy to take questions.',
       cn: '最后是全部 13 层同开的实时画面——老电视里的动画片。两种风格都可以拆成 13 个课本信号处理步骤，并在二维频域实时验证。几点局限：目前仅测了一块独显、3D 无抗锯齿、2D 图片退回亮度描边。运行时零第三方库和 AI，开发阶段在我的指导下由 Claude 辅助生成代码与报告初稿。谢谢大家，欢迎提问！',
     },
+    {
+      cue: '备用页（结尾之后，问答时用）· 点 Hann Window (ON)（停顿 2 秒看十字消失）→ 点 Verify FFT vs DFT',
+      en: 'On the right is our 5-stage hand-written radix-2 2D FFT pipeline. On the left, without windowing, border jumps create a bright cross. Clicking Hann Window (ON) tapers the edges to zero and clears the cross right away. Clicking Verify FFT vs DFT checks our FFT against direct O(N²) DFT live, with error under 1e-13.',
+      cn: '右边是手写五步基-2 二维 FFT 流程。左边没加窗时，边界突变拉出刺眼白十字；点开 Hann Window (ON) 边缘平滑归零，十字立刻消失。再点 Verify FFT vs DFT，现场校验与直接 DFT 误差小于 1e-13。',
+    }
   ];
 
   // All 10 Defense Q&As from study_pack/00_先看这里_上手指南.html (bilingual)
@@ -482,7 +482,8 @@
       } else if (e.key === 'Home') {
         goTo(0);
       } else if (e.key === 'End') {
-        goTo(total - 1, { showAllFrags: true });
+        // End 跳到结尾页;它后面还有一张备用页(FFT 与加窗),按 → 才会翻到
+        goTo(Math.max(0, slides.findIndex((s) => s.id === 's14')), { showAllFrags: true });
       }
     });
   }

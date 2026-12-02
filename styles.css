@@ -361,6 +361,9 @@ body[data-act="toon"] .act-pill { border-color: rgba(95, 211, 141, 0.4); color: 
   color: var(--ink);
 }
 .card-h .cn { font-size: 12px; font-weight: 400; color: var(--cn); }
+/* One-line purpose under a card title, so the audience knows what the module is for */
+.card-why { font-size: 12px; line-height: 1.4; color: var(--ink-soft); margin-top: -3px; }
+.card-why b { color: var(--gold); font-weight: 600; }
 .card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
 .card .cn-line { font-size: 12px; color: var(--cn); line-height: 1.45; }
 
