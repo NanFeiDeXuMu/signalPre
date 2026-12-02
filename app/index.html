@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRT 滤镜实验台</title>
+<style>
+  :root {
+    --bg: #101316; --panel: #191e23; --line: #2a3138;
+    --text: #d7dde3; --dim: #8a949e; --accent: #5fd38d;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 10px 16px; border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: 16px; margin: 0; letter-spacing: .04em; }
+  header .sub { color: var(--dim); font-size: 12px; }
+  main { flex: 1; min-height: 0; display: flex; }
+  .stage {
+    flex: 1; min-width: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; padding: 16px;
+  }
+  canvas#view {
+    max-width: 100%; max-height: calc(100vh - 110px);
+    background: #000; border: 1px solid var(--line);
+  }
+  #info { color: var(--dim); font-size: 12px; }
+  aside {
+    width: 320px; flex: none; overflow-y: auto;
+    background: var(--panel); border-left: 1px solid var(--line); padding: 12px 14px;
+  }
+  h2 {
+    font-size: 12px; font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 8px;
+  }
+  h2:first-child { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    font: inherit; color: var(--text); background: #232a31;
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; user-select: none;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  .layer {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 8px;
+  }
+  .layer.on { border-color: var(--accent); }
+  .layer.todo { opacity: .45; }
+  .layer .head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .layer .concept { color: var(--dim); font-size: 12px; margin: 2px 0 0 24px; }
+  .layer .param { margin: 8px 0 0 24px; font-size: 12px; }
+  .lab { display: flex; justify-content: space-between; }
+  .lab output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .build { font-size: 12px; margin-bottom: 8px; }
+  .opts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 12px; }
+  .opts[hidden] { display: none; }
+  canvas#view { touch-action: none; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); }
+  .tag { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--dim); }
+  #selfOut { font-size: 12px; color: var(--dim); white-space: pre-line; margin: 8px 0 0; }
+  #selfOut.ok { color: var(--accent); }
+  #selfOut.bad { color: #ff7a6b; }
+  /* 原理面板 */
+  .stage { overflow-y: auto; }
+  body.explaining canvas#view { max-height: calc(100vh - 400px); min-height: 160px; }
+  #explain {
+    width: 100%; max-width: 1100px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  }
+  #explain[hidden] { display: none; }
+  .ex-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .ex-head span { color: var(--dim); font-size: 12px; }
+  .ex-head button { margin-left: auto; padding: 2px 10px; font-size: 12px; }
+  .ex-body { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .ex-body figure { margin: 0; flex: none; }
+  .ex-body canvas { display: block; background: #0c0f12; border: 1px solid var(--line); }
+  .ex-body figcaption { color: var(--dim); font-size: 11px; margin-top: 4px; max-width: 300px; }
+  .ex-body figure.sp figcaption { max-width: 190px; }
+  .ex-text { flex: 1; min-width: 220px; font-size: 12px; }
+  .ex-text p { margin: 0 0 8px; }
+  #exStat { color: var(--dim); white-space: pre-line; }
+  .layer.sel { box-shadow: 0 0 0 2px #6aa9ff; }
+  .layer .why {
+    margin-left: auto; padding: 0 8px; font-size: 11px; font-weight: 400; color: var(--dim);
+  }
+  .layer.sel .why { color: #6aa9ff; border-color: #6aa9ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CRT 滤镜实验台</h1>
+  <span class="sub">输入:<span id="modeLabel">静态图片</span></span>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="view"></canvas>
+    <div id="info"></div>
+    <div id="explain" hidden>
+      <div class="ex-head">
+        <b id="exTitle"></b><span id="exConcept"></span>
+        <button id="exClose">关闭</button>
+      </div>
+      <div class="ex-body">
+        <figure>
+          <canvas id="exPlot" width="300" height="190"></canvas>
+          <figcaption id="exPlotCap"></figcaption>
+        </figure>
+        <figure class="sp">
+          <canvas id="exBefore" width="190" height="190"></canvas>
+          <figcaption id="exBeforeCap">处理前的幅度谱</figcaption>
+        </figure>
+        <figure class="sp">
+          <canvas id="exAfter" width="190" height="190"></canvas>
+          <figcaption id="exAfterCap">处理后的幅度谱</figcaption>
+        </figure>
+        <div class="ex-text">
+          <p id="exText"></p>
+          <p id="exStat"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <h2>输入</h2>
+    <div class="row">
+      <label class="btn">上传图片<input type="file" id="file" accept="image/*" hidden></label>
+      <button id="btnTest">测试图</button>
+      <button id="btnScene">3D 场景</button>
+    </div>
+    <div id="sceneOpts" class="opts" hidden>
+      <label><input type="checkbox" id="optRotate" checked> 自动旋转</label>
+      <label><input type="checkbox" id="optToon"> 卡通材质(路线 B,探索项)</label>
+    </div>
+
+    <h2>卡通效果(先作用)</h2>
+    <div class="build">
+      <div class="lab">逐层叠加:开启前 N 层<output id="buildToonVal">0</output></div>
+      <input type="range" id="buildToon" min="0" max="5" step="1" value="0">
+    </div>
+    <div id="layersToon"></div>
+
+    <h2>CRT 效果(后作用)</h2>
+    <div class="build">
+      <div class="lab">逐层叠加:开启前 N 层<output id="buildCrtVal">0</output></div>
+      <input type="range" id="buildCrt" min="0" max="8" step="1" value="0">
+    </div>
+    <div id="layersCrt"></div>
+
+    <h2>工具</h2>
+    <div class="row">
+      <button id="btnCompare">按住看原图</button>
+      <button id="btnSelf">自检</button>
+      <button id="btnSave">导出 PNG</button>
+    </div>
+    <p id="selfOut"></p>
+  </aside>
+</main>
+
+<script src="toon-and-scene.js"></script>
+<script>
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * 着色器
+ * 所有滤镜都画一个盖满画面的三角形,真正的运算在片元着色器里:
+ * 每个输出像素运行一次 main(),从输入纹理 uTex 取值,算出 outColor。
+ * ------------------------------------------------------------------ */
+
+const VERT = `#version 300 es
+void main() {
+  // 用顶点编号 0,1,2 生成一个盖满屏幕的大三角形,不需要顶点数据
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const FRAG_HEAD = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;   // 上一层的输出(第一层时是原图)
+uniform vec2 uRes;        // 画面宽高,单位:像素
+out vec4 outColor;
+`;
+
+// 直通:输出像素 = 同一位置的输入像素。texelFetch 按整数坐标取值,不做插值,
+// 所以结果与输入逐像素相同。
+const FRAG_COPY = FRAG_HEAD + `
+void main() {
+  outColor = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0);
+}`;
+
+/* 第 1 层:像素化 = 降采样
+ * 把画面分成 b×b 的方块,整个方块只显示一个颜色。
+ *   prefilter = 0:只取方块中心那一个像素(直接抽样)。原图里比方块更细的
+ *                  细节没有被去掉,会"折叠"成假的粗条纹,这就是混叠。
+ *   prefilter = 1:先对方块内取平均(一个简单的低通滤波),再抽样。
+ *                  细节被平均掉,混叠明显减轻。
+ * 为了速度,平均时每个方向最多取 8 个点;方块大于 8 像素时是近似平均。
+ */
+const FRAG_PIXELATE = FRAG_HEAD + `
+uniform float u_block;
+uniform float u_prefilter;
+void main() {
+  float b = max(u_block, 1.0);
+  vec2 origin = floor(gl_FragCoord.xy / b) * b;   // 所在方块的左下角
+  ivec2 last = ivec2(uRes) - 1;                   // 防止取到画面外
+  if (u_prefilter < 0.5) {
+    ivec2 p = ivec2(origin + 0.5 * b);            // 方块中心
+    outColor = texelFetch(uTex, min(p, last), 0);
+  } else {
+    int n = int(min(b, 8.0));
+    vec3 sum = vec3(0.0);
+    for (int j = 0; j < 8; j++) {
+      if (j >= n) break;
+      for (int i = 0; i < 8; i++) {
+        if (i >= n) break;
+        vec2 q = origin + (vec2(float(i), float(j)) + 0.5) * b / float(n);
+        sum += texelFetch(uTex, min(ivec2(q), last), 0).rgb;
+      }
+    }
+    outColor = vec4(sum / float(n * n), 1.0);
+  }
+}`;
+
+/* 第 2 层:色彩量化与抖动
+ * 量化:每个颜色通道原本有 256 级(8 位),这里只保留 2^bits 级,
+ *       把每个值四舍五入到最近的一级。级数少了,平滑渐变就变成一条条色带。
+ * 抖动:四舍五入之前,先给每个像素加一个随位置变化的小偏移(4×4 的 Bayer 阈值表)。
+ *       偏移让相邻像素有的进位、有的舍去,从远处看,两级之间混出了中间色。
+ *       代价是画面上多了一层细密的点阵图案:用噪声换掉了色带。
+ * u_cell 是第 1 层的方块边长,让抖动图案按方块对齐,而不是按单个像素。
+ */
+const FRAG_QUANTIZE = FRAG_HEAD + `
+uniform float u_bits;
+uniform float u_dither;
+uniform float u_cell;
+const float BAYER[16] = float[16](
+   0.0,  8.0,  2.0, 10.0,
+  12.0,  4.0, 14.0,  6.0,
+   3.0, 11.0,  1.0,  9.0,
+  15.0,  7.0, 13.0,  5.0);
+void main() {
+  vec3 c = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).rgb;
+  float steps = exp2(u_bits) - 1.0;                 // 级数 - 1,例如 3 位 → 7
+  ivec2 cell = ivec2(gl_FragCoord.xy / max(u_cell, 1.0)) & 3;
+  float t = (BAYER[cell.y * 4 + cell.x] + 0.5) / 16.0 - 0.5;   // 范围 (-0.5, 0.5)
+  vec3 q = floor(c * steps + 0.5 + t * u_dither) / steps;      // 加偏移后四舍五入
+  outColor = vec4(clamp(q, 0.0, 1.0), 1.0);
+}`;
+
+/* 第 3 层:色度模糊
+ * 把颜色拆成"亮度"和"色度"两部分:
+ *   亮度 Y = 0.299 R + 0.587 G + 0.114 B(画面有多亮)
+ *   色度   = R - Y 和 B - Y(画面偏什么颜色)
+ * 亮度保持原样,只对色度做横向的高斯低通,再合成回 RGB。
+ * 模拟电视就是这样传输的:色度信号的带宽比亮度窄得多,所以颜色边界是糊的,
+ * 会向左右溢出,而明暗细节仍然清晰。
+ * 高斯核:共 33 个取样点,覆盖左右各 3σ,第 i 个点的权重是 exp(-(距离)^2 / 2σ^2)。
+ */
+const FRAG_CHROMA = FRAG_HEAD + `
+uniform float u_sigma;
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+void main() {
+  vec3 center = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).rgb;
+  vec3 sum = vec3(0.0);
+  float wsum = 0.0;
+  for (int i = -16; i <= 16; i++) {
+    float d = float(i) * 3.0 / 16.0;                 // 以 σ 为单位的距离,-3 到 3
+    float w = exp(-0.5 * d * d);                     // 高斯权重
+    vec2 uv = (gl_FragCoord.xy + vec2(d * u_sigma, 0.0)) / uRes;
+    sum += w * texture(uTex, uv).rgb;
+    wsum += w;
+  }
+  vec3 blur = sum / wsum;                            // 横向模糊后的 RGB
+  float y  = dot(center, LUMA);                      // 原图的亮度(不模糊)
+  float yb = dot(blur, LUMA);
+  float r = y + (blur.r - yb);                       // 亮度 + 模糊后的色度
+  float b = y + (blur.b - yb);
+  float g = (y - LUMA.r * r - LUMA.b * b) / LUMA.g;  // 由 Y 的定义反解出 G
+  outColor = vec4(clamp(vec3(r, g, b), 0.0, 1.0), 1.0);
+}`;
+
+/* 第 4 层:色差
+ * 红、绿、蓝三个通道本来取自同一个位置。这里让红色通道从偏一点的位置取值,
+ * 蓝色通道从相反方向偏一点的位置取值,绿色不动。结果是明暗边缘两侧出现红边和蓝边。
+ *   radial:偏移量与到画面中心的距离成正比(中心为 0,左右边缘处为 radial 个像素)
+ *   shift :整幅画面统一的横向偏移
+ * 偏移量通常不是整数,texture() 会在相邻像素之间做线性插值。
+ */
+const FRAG_ABERR = FRAG_HEAD + `
+uniform float u_radial;
+uniform float u_shift;
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec2 off = ((uv - 0.5) * 2.0 * u_radial + vec2(u_shift, 0.0)) / uRes;
+  float r = texture(uTex, uv + off).r;
+  float g = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).g;
+  float b = texture(uTex, uv - off).b;
+  outColor = vec4(r, g, b, 1.0);
+}`;
+
+/* 第 5 层:扫描线与荧光点阵
+ * 两者都是"把画面乘以一个周期信号",也就是调制。
+ *   扫描线:沿竖直方向的余弦波,每 period 个像素一个周期。
+ *           scan = 1 - depth × (0.5 - 0.5 cos(2π y / period)),在 1-depth 到 1 之间起伏。
+ *   点阵  :沿水平方向,每个周期分成红、绿、蓝三条竖带,
+ *           每条带保留自己的颜色,把另外两个通道压暗。
+ * 乘法只会让画面变暗,所以再乘一个增益补回平均亮度(comp 控制补多少)。
+ */
+const FRAG_SCAN = FRAG_HEAD + `
+uniform float u_period;
+uniform float u_depth;
+uniform float u_mask;
+uniform float u_comp;
+void main() {
+  vec3 c = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).rgb;
+  float P = max(u_period, 2.0);
+  float wave = 0.5 - 0.5 * cos(6.2831853 * gl_FragCoord.y / P);   // 0 到 1 的周期信号
+  float scan = 1.0 - u_depth * wave;
+  int k = int(mod(gl_FragCoord.x, P) / P * 3.0);                  // 当前像素落在哪条色带
+  vec3 stripe = vec3(float(k == 0), float(k == 1), float(k == 2));
+  vec3 mask = 1.0 - u_mask * (1.0 - stripe);
+  float meanGain = (1.0 - 0.5 * u_depth) * (1.0 - u_mask * 2.0 / 3.0);  // 两个信号的平均值
+  float gain = pow(1.0 / meanGain, u_comp);
+  outColor = vec4(clamp(c * scan * mask * gain, 0.0, 1.0), 1.0);
+}`;
+
+/* 第 6 层:辉光(分三步,用到两张额外的中间纹理)
+ *   1. 提取亮部:亮度低于 threshold 的像素变黑,高出的部分保留。同时做横向高斯模糊。
+ *   2. 对上一步的结果再做纵向高斯模糊。先横后纵两次一维模糊,
+ *      结果等于一次二维高斯模糊,但取样点从 49×49 个降到 49+49 个。
+ *   3. 把模糊后的亮部乘以 strength,加回原图。
+ * 高斯模糊是低通滤波:亮点的能量被摊到周围,看起来就是向外发光。
+ */
+const GLOW_BLUR = `
+uniform float u_sigma;
+vec3 blur1d(vec2 dir) {
+  vec3 sum = vec3(0.0);
+  float wsum = 0.0;
+  for (int i = -24; i <= 24; i++) {
+    float d = float(i) / 8.0;                        // 以 σ 为单位的距离,-3 到 3
+    float w = exp(-0.5 * d * d);
+    sum += w * pick((gl_FragCoord.xy + dir * d * u_sigma) / uRes);
+    wsum += w;
+  }
+  return sum / wsum;
+}`;
+
+const FRAG_GLOW_H = FRAG_HEAD + `
+uniform float u_threshold;
+vec3 pick(vec2 uv) {
+  vec3 c = texture(uTex, uv).rgb;
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  return c * max(l - u_threshold, 0.0) / max(l, 1e-4);   // 只留下超过阈值的部分
+}` + GLOW_BLUR + `
+void main() { outColor = vec4(blur1d(vec2(1.0, 0.0)), 1.0); }`;
+
+const FRAG_GLOW_V = FRAG_HEAD + `
+vec3 pick(vec2 uv) { return texture(uTex, uv).rgb; }` + GLOW_BLUR + `
+void main() { outColor = vec4(blur1d(vec2(0.0, 1.0)), 1.0); }`;
+
+const FRAG_GLOW_MIX = FRAG_HEAD + `
+uniform sampler2D uTex2;   // 模糊后的亮部
+uniform float u_strength;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec3 c = texelFetch(uTex, p, 0).rgb + u_strength * texelFetch(uTex2, p, 0).rgb;
+  outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+
+/* 第 7 层:桶形畸变与暗角
+ * 畸变:不改颜色,只改"每个输出像素去输入的哪个位置取值"。
+ *       把坐标换成以画面中心为原点、范围 -1 到 1 的 p,取样位置是
+ *       q = p × (1 + curve × |p|²) / (1 + curve)。
+ *       离中心越远,取样位置被推得越远,于是中间被放大、四周被压缩,像凸起的玻璃屏。
+ *       q 一般落在像素之间,要靠插值算出颜色,这就是重采样。超出画面的地方是黑的。
+ * 暗角:再乘一个由中心向四角逐渐减小的增益。
+ */
+const FRAG_BARREL = FRAG_HEAD + `
+uniform float u_curve;
+uniform float u_vignette;
+void main() {
+  vec2 p = gl_FragCoord.xy / uRes * 2.0 - 1.0;
+  float r2 = dot(p, p);                              // 到中心距离的平方,四角处为 2
+  vec2 q = p * (1.0 + u_curve * r2) / (1.0 + u_curve);
+  vec3 c = texture(uTex, q * 0.5 + 0.5).rgb;
+  if (u_curve > 0.0) {
+    vec2 edge = (1.0 - abs(q)) * uRes * 0.5;         // 取样点到画面边缘的距离(像素)
+    c *= clamp(min(edge.x, edge.y), 0.0, 1.0);       // 画面外为黑,边缘留 1 像素过渡
+  }
+  c *= 1.0 - u_vignette * smoothstep(0.2, 1.0, r2 * 0.5);
+  outColor = vec4(c, 1.0);
+}`;
+
+/* 第 8 层:噪声与闪烁
+ * 噪声:给每个像素加一个随机数。随机数由(像素坐标,帧号)经过整数哈希函数算出,
+ *       所以每个像素、每一帧都不同,看起来是跳动的雪花点。
+ *       两个均匀随机数相加,得到中间多、两头少的三角分布。
+ * 闪烁:整幅画面乘一个随帧变化的增益,再加一条缓慢上移的暗带。
+ * 这一层随时间变化,所以开启后画面会持续重绘。
+ */
+const FRAG_NOISE = FRAG_HEAD + `
+uniform float u_noise;
+uniform float u_flicker;
+uniform float u_frame;
+uvec3 pcg3d(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+void main() {
+  vec3 c = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).rgb;
+  uint f = uint(u_frame);
+  vec3 h = vec3(pcg3d(uvec3(uvec2(gl_FragCoord.xy), f))) / 4294967295.0;
+  float n = h.x + h.y - 1.0;                                     // -1 到 1,三角分布
+  float perFrame = float(pcg3d(uvec3(f, 7u, 13u)).x) / 4294967295.0;
+  float y = gl_FragCoord.y / uRes.y;
+  float bar = smoothstep(0.15, 0.0, abs(fract(y - u_frame * 0.004) - 0.5));
+  float gain = 1.0 - u_flicker * (perFrame + 1.5 * bar);
+  outColor = vec4(clamp((c + u_noise * n) * gain, 0.0, 1.0), 1.0);
+}`;
+
+/* ------------------------------------------------------------------ *
+ * 图层表:加一层 = 在这里加一项(名称、着色器、参数)。
+ * 没有 frag 的是还没实现的层,界面上显示为"待实现"。
+ * ------------------------------------------------------------------ */
+const LAYERS = [
+  // ---- 卡通效果(先作用;着色器在 toon-and-scene.js) ----
+  { id: 'kuwahara', group: 'toon', name: '1 边缘保持平滑', concept: 'Kuwahara 滤波;非线性滤波',
+    frag: FRAG_KUWAHARA, enabled: false,
+    params: [
+      { key: 'radius', label: '窗口半径(像素)', min: 0, max: 6, step: 1, value: 3 },
+    ] },
+  { id: 'bands', group: 'toon', name: '2 明暗分档', concept: '对明度做量化',
+    frag: FRAG_BANDS, enabled: false,
+    params: [
+      { key: 'bands', label: '档数', min: 2, max: 8, step: 1, value: 3 },
+      { key: 'mix', label: '强度', min: 0, max: 1, step: 0.05, value: 1 },
+    ] },
+  { id: 'saturate', group: 'toon', name: '3 饱和度', concept: '颜色的线性变换',
+    frag: FRAG_SATURATE, enabled: false,
+    params: [
+      { key: 'sat', label: '饱和度(1 为不变)', min: 0, max: 2, step: 0.05, value: 1.35 },
+    ] },
+  { id: 'halftone', group: 'toon', name: '4 网点', concept: '用周期图案采样明暗',
+    frag: FRAG_HALFTONE, enabled: false,
+    params: [
+      { key: 'size', label: '网点间距(像素)', min: 3, max: 16, step: 1, value: 6 },
+      { key: 'level', label: '低于此亮度才出现网点', min: 0.1, max: 1, step: 0.05, value: 0.45 },
+      { key: 'amount', label: '强度', min: 0, max: 1, step: 0.05, value: 0.35 },
+    ] },
+  { id: 'outline', group: 'toon', name: '5 描边', concept: '对法线做 Sobel,对深度做拉普拉斯',
+    frag: FRAG_OUTLINE, enabled: false,
+    params: [
+      { key: 'width', label: '线宽(像素)', min: 1, max: 4, step: 1, value: 1 },
+      { key: 'depthS', label: '深度灵敏度', min: 0, max: 8, step: 0.1, value: 2.5 },
+      { key: 'normalS', label: '法线灵敏度', min: 0, max: 2, step: 0.05, value: 0.5 },
+      { key: 'ink', label: '墨线浓度', min: 0, max: 1, step: 0.05, value: 1 },
+    ] },
+  // ---- CRT 效果 ----
+  { id: 'pixelate', name: '1 像素化', concept: '降采样;不先低通就会混叠',
+    frag: FRAG_PIXELATE, enabled: false,
+    params: [
+      { key: 'block', label: '方块边长(像素)', min: 1, max: 64, step: 1, value: 4 },
+      { key: 'prefilter', label: '采样前先取块内平均(低通)', type: 'bool', value: 0 },
+    ] },
+  { id: 'quantize', name: '2 色彩量化与抖动', concept: '量化;抖动用噪声换掉色带',
+    frag: FRAG_QUANTIZE, enabled: false,
+    params: [
+      { key: 'bits', label: '每个通道的位数', min: 1, max: 8, step: 1, value: 3 },
+      { key: 'dither', label: '抖动强度', min: 0, max: 1, step: 0.05, value: 1 },
+    ],
+    // 抖动图案跟随第 1 层的方块大小
+    extra: () => ({ cell: byId('pixelate').enabled ? byId('pixelate').params[0].value : 1 }) },
+  { id: 'chroma',   name: '3 色度模糊', concept: '只对色度通道做低通',
+    frag: FRAG_CHROMA, enabled: false,
+    params: [
+      { key: 'sigma', label: '模糊宽度 σ(像素)', min: 0, max: 12, step: 0.5, value: 4 },
+    ] },
+  { id: 'aberr',    name: '4 色差', concept: '各颜色通道的空间平移',
+    frag: FRAG_ABERR, enabled: false,
+    params: [
+      { key: 'radial', label: '径向偏移(边缘处,像素)', min: 0, max: 12, step: 0.5, value: 3 },
+      { key: 'shift', label: '整体横向偏移(像素)', min: 0, max: 8, step: 0.5, value: 0 },
+    ] },
+  { id: 'scan',     name: '5 扫描线与荧光点阵', concept: '与周期信号相乘(调制)',
+    frag: FRAG_SCAN, enabled: false,
+    params: [
+      { key: 'period', label: '周期(像素)', min: 2, max: 16, step: 1, value: 4 },
+      { key: 'depth', label: '扫描线深度', min: 0, max: 1, step: 0.05, value: 0.5 },
+      { key: 'mask', label: '荧光点阵强度', min: 0, max: 0.8, step: 0.05, value: 0.3 },
+      { key: 'comp', label: '亮度补偿', min: 0, max: 1, step: 0.05, value: 0.7 },
+    ] },
+  { id: 'glow',     name: '6 辉光', concept: '阈值 + 高斯低通 + 叠加',
+    frag: FRAG_GLOW_MIX, enabled: false,
+    params: [
+      { key: 'threshold', label: '亮部阈值', min: 0, max: 1, step: 0.05, value: 0.6 },
+      { key: 'sigma', label: '模糊宽度 σ(像素)', min: 1, max: 16, step: 0.5, value: 8 },
+      { key: 'strength', label: '强度', min: 0, max: 2, step: 0.05, value: 0.6 },
+    ],
+    // 三步:提取亮部并横向模糊 → 纵向模糊 → 加回原图
+    custom(input, outFbo, u) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets[2].fbo);
+      drawPass(glowH, input, u);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, targets[3].fbo);
+      drawPass(glowV, targets[2].tex, u);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, outFbo);
+      drawPass(this.prog, input, u, targets[3].tex);
+    } },
+  { id: 'barrel',   name: '7 桶形畸变与暗角', concept: '坐标重映射与重采样',
+    frag: FRAG_BARREL, enabled: false,
+    params: [
+      { key: 'curve', label: '屏幕弯曲', min: 0, max: 0.5, step: 0.01, value: 0.12 },
+      { key: 'vignette', label: '暗角强度', min: 0, max: 1, step: 0.05, value: 0.4 },
+    ] },
+  { id: 'noise',    name: '8 噪声与闪烁', concept: '加性噪声;随时间变化的增益',
+    frag: FRAG_NOISE, enabled: false,
+    params: [
+      { key: 'noise', label: '噪声幅度', min: 0, max: 0.3, step: 0.01, value: 0.06 },
+      { key: 'flicker', label: '闪烁幅度', min: 0, max: 0.2, step: 0.01, value: 0.04 },
+    ],
+    extra: () => ({ frame }) },
+];
+let frame = 0;   // 帧号,只在噪声层开启时递增
+const byId = (id) => LAYERS.find((L) => L.id === id);
+for (const L of LAYERS) L.group = L.group || 'crt';
+
+/* ------------------------------------------------------------------ *
+ * WebGL 基础
+ * ------------------------------------------------------------------ */
+const canvas = document.getElementById('view');
+const info = document.getElementById('info');
+const gl = canvas.getContext('webgl2', {
+  alpha: false, antialias: false, preserveDrawingBuffer: true,
+});
+if (!gl) {
+  info.textContent = '这个浏览器不支持 WebGL2,无法运行。';
+  throw new Error('WebGL2 unavailable');
+}
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(s));
+  }
+  return s;
+}
+
+function makeProgram(fragSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fragSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(p));
+  }
+  const locs = {};
+  return { p, loc: (name) => (name in locs ? locs[name] : (locs[name] = gl.getUniformLocation(p, name))) };
+}
+
+function makeTexture(w, h, source) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (source) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  } else {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+  return t;
+}
+
+// 图片第一行在上,WebGL 纹理第一行在下:上传时翻转,让画面保持正向。
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+
+const copyProg = makeProgram(FRAG_COPY);
+for (const L of LAYERS) if (L.frag) L.prog = makeProgram(L.frag);
+const glowH = makeProgram(FRAG_GLOW_H);
+const glowV = makeProgram(FRAG_GLOW_V);
+const sceneProg = makeProgram(FRAG_SCENE);
+// 几何图要存带小数的法线和 1/深度,需要浮点纹理;不支持时描边退回只看颜色
+const floatExt = gl.getExtension('EXT_color_buffer_float');
+
+/* ------------------------------------------------------------------ *
+ * 输入与渲染管线
+ * ------------------------------------------------------------------ */
+const MAX_SIDE = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+let W = 0, H = 0;
+let srcTex = null;      // 原图纹理
+let srcData = null;     // 原图像素(自检时用来对照)
+let targets = [];       // 中间纹理:0 和 1 由各层轮流写入,2 和 3 留给辉光
+let showOriginal = false;
+let explainDirty = false;   // 画面变了,原理面板需要重算(见 explain.js)
+
+let mode = 'image';     // 'image' 或 'scene'
+let geoTex = null;      // 几何图(法线 + 1/深度),只有 3D 场景有
+let gbuf = null;        // 3D 场景的渲染目标:颜色 + 几何图
+let refPixels = null;   // 自检用的对照像素,行序与 readPixels 相同(第一行在下)
+const cam = { yaw: 0.35, pitch: 0.26, dist: 10 };
+let swing = 1;          // 自动旋转的方向:1 或 -1
+let autoRotate = true, toonMaterial = false, dragging = false, sceneDirty = false;
+
+function disposeSource() {
+  if (gbuf) {
+    gl.deleteFramebuffer(gbuf.fbo);
+    gl.deleteTexture(gbuf.color);
+    if (gbuf.geo) gl.deleteTexture(gbuf.geo);
+    gbuf = null;
+  } else if (srcTex) {
+    gl.deleteTexture(srcTex);
+  }
+  srcTex = null; geoTex = null; srcData = null; refPixels = null;
+  for (const t of targets) { gl.deleteFramebuffer(t.fbo); gl.deleteTexture(t.tex); }
+  targets = [];
+}
+
+function allocTargets() {
+  canvas.width = W; canvas.height = H;
+  // 0 和 1 由各层轮流写入,2 和 3 留给辉光,4 和 5 留给原理面板
+  targets = [0, 1, 2, 3, 4, 5].map(() => {
+    const tex = makeTexture(W, H, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    return { tex, fbo };
+  });
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeLabel').textContent = m === 'scene' ? '3D 场景' : '静态图片';
+  document.getElementById('sceneOpts').hidden = m !== 'scene';
+  canvas.style.cursor = m === 'scene' ? 'grab' : 'default';
+  document.getElementById('selfOut').textContent = '';
+}
+
+/* ---- 3D 场景作为输入 ---- */
+function useScene() {
+  disposeSource();
+  W = 1280; H = 720;
+  allocTargets();
+
+  const color = makeTexture(W, H, null);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0);
+  let geo = null;
+  if (floatExt) {
+    geo = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, geo);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, H, 0, gl.RGBA, gl.FLOAT, null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, geo, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, null, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+      gl.deleteTexture(geo);
+      geo = null;
+    }
+  }
+  gbuf = { fbo, color, geo };
+  srcTex = color;
+  geoTex = geo;
+
+  setMode('scene');
+  info.textContent = `3D 场景 · ${W} × ${H} · 在画面上拖动可旋转视角` +
+    (geo ? '' : ' · 此设备不支持浮点纹理,描边只能看颜色');
+  renderScene();
+  render();
+}
+
+// 把 3D 场景画进 gbuf:颜色给滤镜链当"原图",几何图给卡通层读
+function renderScene() {
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gbuf.fbo);
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(sceneProg.p);
+  gl.uniform2f(sceneProg.loc('uRes'), W, H);
+  gl.uniform3f(sceneProg.loc('u_ro'),
+    cam.dist * cp * Math.sin(cam.yaw), 1.1 + cam.dist * sp, cam.dist * cp * Math.cos(cam.yaw));
+  gl.uniform1f(sceneProg.loc('u_toon'), toonMaterial ? 1 : 0);
+  gl.uniform1f(sceneProg.loc('u_time'), (performance.now() / 1000) % 3600);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  sceneDirty = false;
+}
+
+/* ---- 图片作为输入 ---- */
+function setSource(drawable, w, h, label) {
+  disposeSource();
+  setMode('image');
+  const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+  W = Math.max(1, Math.round(w * scale));
+  H = Math.max(1, Math.round(h * scale));
+
+  // 先画到 2D 画布取出像素,透明处垫黑,保证每个像素都不透明
+  const c2 = document.createElement('canvas');
+  c2.width = W; c2.height = H;
+  const ctx = c2.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(drawable, 0, 0, W, H);
+  srcData = ctx.getImageData(0, 0, W, H);
+
+  srcTex = makeTexture(W, H, srcData);
+  allocTargets();
+
+  // 对照像素:把原图上下翻转,与 readPixels 的行序一致
+  refPixels = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++) {
+    refPixels.set(srcData.data.subarray(y * W * 4, (y + 1) * W * 4), (H - 1 - y) * W * 4);
+  }
+
+  const note = scale < 1 ? `(原图 ${w} × ${h},已缩小)` : '';
+  info.textContent = `${label} · ${W} × ${H} ${note}`;
+  render();
+}
+
+// 画一遍:用 prog 处理 inputTex,结果写进当前绑定的目标。
+// uniforms 里的每一项传给着色器里同名的 u_xxx(着色器没有这个量时自动忽略)。
+function drawPass(prog, inputTex, uniforms, secondTex) {
+  gl.useProgram(prog.p);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, inputTex);
+  gl.uniform1i(prog.loc('uTex'), 0);
+  gl.uniform2f(prog.loc('uRes'), W, H);
+  for (const [key, value] of Object.entries(uniforms || {})) {
+    gl.uniform1f(prog.loc('u_' + key), value);
+  }
+  if (secondTex) {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, secondTex);
+    gl.uniform1i(prog.loc('uTex2'), 1);
+  }
+  gl.uniform1f(prog.loc('u_hasGeo'), geoTex ? 1 : 0);
+  if (geoTex) {
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, geoTex);
+    gl.uniform1i(prog.loc('uGeo'), 2);
+  }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+function layerUniforms(L) {
+  const u = {};
+  for (const prm of L.params) u[prm.key] = prm.value;
+  if (L.extra) Object.assign(u, L.extra());
+  return u;
+}
+
+// 管线:原图 → 第一个开启的层 → 下一个开启的层 → … → 屏幕。
+// 每层把结果写进一张中间纹理,下一层再把它当输入。
+function render() {
+  if (!srcTex) return;
+  gl.viewport(0, 0, W, H);
+  let input = srcTex;
+  let k = 0;
+  if (!showOriginal) {
+    for (const L of LAYERS) {
+      if (!L.prog || !L.enabled) continue;
+      const u = layerUniforms(L);
+      if (L.custom) {
+        L.custom(input, targets[k].fbo, u);
+      } else {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targets[k].fbo);
+        drawPass(L.prog, input, u);
+      }
+      input = targets[k].tex;
+      k = 1 - k;
+    }
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  drawPass(copyProg, input);
+  explainDirty = true;
+}
+
+// 第 8 层随时间变化:它开启时每一帧都重绘,否则只在参数变化时重绘。
+function tick() {
+  let redraw = false;
+  if (mode === 'scene' && gbuf) {
+    const rotating = autoRotate && !dragging;
+    // 自动旋转只在屋子正面的一段弧上来回摆,转到背面会被巨型蘑菇挡住
+    if (rotating) {
+      if (cam.yaw > 1.0) swing = -1;
+      if (cam.yaw < -0.8) swing = 1;
+      cam.yaw += 0.003 * swing;
+    }
+    // 场景里的水和炊烟一直在动,所以每一帧都重画场景
+    renderScene(); redraw = true;
+  }
+  const N = byId('noise');
+  if (N.enabled && !showOriginal && (N.params[0].value > 0 || N.params[1].value > 0)) {
+    frame = (frame + 1) % 100000;
+    redraw = true;
+  }
+  if (redraw) render();
+  explainTick(performance.now());
+  requestAnimationFrame(tick);
+}
+
+/* ------------------------------------------------------------------ *
+ * 测试图:专门用来暴露各层的效果
+ *   左上  波带片:越往外条纹越细,到边缘正好是每 2 像素一个周期(最高频率)
+ *   右上  色环和亮点:看颜色与辉光
+ *   下方  彩条、灰阶渐变、从细到粗的竖条纹
+ * ------------------------------------------------------------------ */
+function hsv(h, s, v) {
+  const f = (n) => {
+    const k = (n + h * 6) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  return [f(5) * 255, f(3) * 255, f(1) * 255];
+}
+
+function makeTestPattern() {
+  const w = 1024, h = 768;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+  const bars = [[255,255,255],[255,255,0],[0,255,255],[0,255,0],[255,0,255],[255,0,0],[0,0,255],[0,0,0]];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let r = 0, g = 0, b = 0;
+      if (y < 512 && x < 512) {
+        const dx = x - 255.5, dy = y - 255.5;
+        r = g = b = 127.5 + 127.5 * Math.cos(Math.PI * (dx * dx + dy * dy) / 512);
+      } else if (y < 512) {
+        const dx = x - 767.5, dy = y - 255.5;
+        const rad = Math.hypot(dx, dy);
+        if (rad < 200 && rad > 60) {
+          [r, g, b] = hsv((Math.atan2(dy, dx) / (2 * Math.PI) + 1) % 1, 1, 1);
+        } else if (rad < 12 || (Math.abs(rad - 230) < 1.5)) {
+          r = g = b = 255;
+        } else {
+          r = g = b = 12;
+        }
+      } else if (y < 640) {
+        [r, g, b] = bars[Math.floor(x / 128)];
+      } else if (y < 704) {
+        r = g = b = (x / (w - 1)) * 255;
+      } else {
+        const period = 2 << Math.floor(x / 171);      // 2,4,8,16,32,64 像素
+        r = g = b = (x % period) < period / 2 ? 255 : 0;
+      }
+      const i = (y * w + x) * 4;
+      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+/* ------------------------------------------------------------------ *
+ * 自检:验证"什么都不做时,输出与输入逐像素相同"
+ * ------------------------------------------------------------------ */
+function readScreen() {
+  const out = new Uint8Array(W * H * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  return out;
+}
+
+function countDifferent(ref = refPixels) {
+  const out = readScreen();
+  let n = 0;
+  for (let i = 0; i < out.length; i += 4) {
+    if (out[i] !== ref[i] || out[i + 1] !== ref[i + 1] || out[i + 2] !== ref[i + 2]) n++;
+  }
+  return n;
+}
+
+function selfTest() {
+  const saved = LAYERS.map((L) => ({
+    enabled: L.enabled, values: (L.params || []).map((p) => p.value),
+  }));
+  // 只打开一层,并把它的参数设成"理论上不改变画面"的取值
+  const only = (id, values) => {
+    const L = LAYERS.find((l) => l.id === id);
+    L.enabled = true;
+    for (const [key, v] of Object.entries(values)) {
+      L.params.find((p) => p.key === key).value = v;
+    }
+  };
+  const cases = [
+    ['所有层关闭', () => {}],
+    ['卡通 平滑,半径 = 0', () => only('kuwahara', { radius: 0 })],
+    ['卡通 分档,强度 = 0', () => only('bands', { mix: 0 })],
+    ['卡通 饱和度 = 1', () => only('saturate', { sat: 1 })],
+    ['卡通 网点,强度 = 0', () => only('halftone', { amount: 0 })],
+    ['卡通 描边,浓度 = 0', () => only('outline', { ink: 0 })],
+    ['像素化,方块 = 1,直接抽样', () => only('pixelate', { block: 1, prefilter: 0 })],
+    ['像素化,方块 = 1,取平均', () => only('pixelate', { block: 1, prefilter: 1 })],
+    ['量化,8 位,无抖动', () => only('quantize', { bits: 8, dither: 0 })],
+    ['量化,8 位,抖动全开', () => only('quantize', { bits: 8, dither: 1 })],
+    ['色度模糊,σ = 0', () => only('chroma', { sigma: 0 })],
+    ['色差,偏移 = 0', () => only('aberr', { radial: 0, shift: 0 })],
+    ['扫描线,深度 = 0,点阵 = 0', () => only('scan', { depth: 0, mask: 0 })],
+    ['辉光,强度 = 0', () => only('glow', { strength: 0 })],
+    ['桶形畸变,弯曲 = 0,暗角 = 0', () => only('barrel', { curve: 0, vignette: 0 })],
+    ['噪声,幅度 = 0,闪烁 = 0', () => only('noise', { noise: 0, flicker: 0 })],
+  ];
+  const wasOriginal = showOriginal;
+  // 对照:图片模式用上传的原始像素;3D 模式用当前这一帧未经滤镜的画面
+  let ref = refPixels;
+  if (mode === 'scene') {
+    showOriginal = true;
+    render();
+    ref = readScreen();
+  }
+  showOriginal = false;
+  const results = cases.map(([name, setup]) => {
+    for (const L of LAYERS) L.enabled = false;
+    setup();
+    render();
+    return [name, countDifferent(ref)];
+  });
+
+  LAYERS.forEach((L, i) => {
+    L.enabled = saved[i].enabled;
+    (L.params || []).forEach((p, j) => { p.value = saved[i].values[j]; });
+  });
+  showOriginal = wasOriginal;
+  render();
+
+  const out = document.getElementById('selfOut');
+  const ok = results.every(([, n]) => n === 0);
+  out.className = ok ? 'ok' : 'bad';
+  out.textContent = results
+    .map(([name, n]) => `${n === 0 ? '通过' : '未通过'} · ${name}:${n} 个像素不同`)
+    .join('\n');
+  return results;
+}
+
+/* ------------------------------------------------------------------ *
+ * 界面
+ * ------------------------------------------------------------------ */
+function setEnabled(L, on) {
+  L.enabled = on;
+  if (L.ui) {
+    L.ui.cb.checked = on;
+    L.ui.card.classList.toggle('on', on);
+  }
+}
+
+function buildLayerUI(group, boxId) {
+  const box = document.getElementById(boxId);
+  for (const L of LAYERS.filter((l) => l.group === group)) {
+    const card = document.createElement('div');
+    card.className = 'layer' + (L.prog ? '' : ' todo');
+
+    const head = document.createElement('label');
+    head.className = 'head';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.disabled = !L.prog;
+    cb.checked = !!L.enabled;
+    L.ui = { cb, card };
+    cb.addEventListener('change', () => {
+      setEnabled(L, cb.checked);
+      render();
+    });
+    head.append(cb, L.name);
+    if (L.prog) {
+      // 打开原理面板,显示这一层的核或波形,以及处理前后的频谱
+      const why = document.createElement('button');
+      why.className = 'why';
+      why.textContent = '原理';
+      why.addEventListener('click', (e) => { e.preventDefault(); selectExplain(L); });
+      head.append(why);
+    }
+    if (!L.prog) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '待实现';
+      head.append(tag);
+    }
+    card.append(head);
+
+    const concept = document.createElement('div');
+    concept.className = 'concept';
+    concept.textContent = L.concept;
+    card.append(concept);
+
+    for (const prm of L.params || []) {
+      const wrap = document.createElement('div');
+      wrap.className = 'param';
+      if (prm.type === 'bool') {
+        const lab = document.createElement('label');
+        const pc = document.createElement('input');
+        pc.type = 'checkbox';
+        pc.checked = !!prm.value;
+        pc.addEventListener('change', () => { prm.value = pc.checked ? 1 : 0; render(); });
+        lab.append(pc, ' ' + prm.label);
+        wrap.append(lab);
+      } else {
+        const lab = document.createElement('div');
+        lab.className = 'lab';
+        const val = document.createElement('output');
+        val.textContent = prm.value;
+        lab.append(prm.label, val);
+        const sl = document.createElement('input');
+        sl.type = 'range';
+        sl.min = prm.min; sl.max = prm.max; sl.step = prm.step; sl.value = prm.value;
+        sl.addEventListener('input', () => {
+          prm.value = Number(sl.value);
+          val.textContent = sl.value;
+          render();
+        });
+        wrap.append(lab, sl);
+      }
+      card.append(wrap);
+    }
+    box.append(card);
+  }
+}
+
+document.getElementById('file').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    setSource(bmp, bmp.width, bmp.height, f.name);
+    bmp.close();
+  } catch (err) {
+    info.textContent = '这个文件无法作为图片打开。';
+  }
+  e.target.value = '';
+});
+
+document.getElementById('btnTest').addEventListener('click', () => {
+  const c = makeTestPattern();
+  setSource(c, c.width, c.height, '测试图');
+});
+
+const btnCompare = document.getElementById('btnCompare');
+btnCompare.addEventListener('pointerdown', () => { showOriginal = true; render(); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) {
+  btnCompare.addEventListener(ev, () => { showOriginal = false; render(); });
+}
+
+// 逐层叠加:每组效果一根滑杆,滑到 N 就开启该组的前 N 层、关闭该组其余层
+for (const [group, sliderId, valId] of [['toon', 'buildToon', 'buildToonVal'], ['crt', 'buildCrt', 'buildCrtVal']]) {
+  const slider = document.getElementById(sliderId);
+  slider.addEventListener('input', () => {
+    const n = Number(slider.value);
+    document.getElementById(valId).textContent = n;
+    LAYERS.filter((l) => l.group === group).forEach((L, i) => setEnabled(L, i < n));
+    render();
+  });
+}
+
+// 3D 场景:按钮、选项、拖动旋转
+document.getElementById('btnScene').addEventListener('click', useScene);
+document.getElementById('optRotate').addEventListener('change', (e) => { autoRotate = e.target.checked; });
+document.getElementById('optToon').addEventListener('change', (e) => {
+  toonMaterial = e.target.checked;
+  sceneDirty = true;
+});
+canvas.addEventListener('pointerdown', (e) => {
+  if (mode !== 'scene') return;
+  dragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  cam.yaw -= e.movementX * 0.008;
+  cam.pitch = Math.min(1.2, Math.max(0.06, cam.pitch + e.movementY * 0.006));
+  sceneDirty = true;
+});
+for (const ev of ['pointerup', 'pointercancel']) {
+  canvas.addEventListener(ev, () => {
+    dragging = false;
+    if (mode === 'scene') canvas.style.cursor = 'grab';
+  });
+}
+
+document.getElementById('btnSelf').addEventListener('click', selfTest);
+
+document.getElementById('btnSave').addEventListener('click', () => {
+  render();
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'crt-output.png';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }, 'image/png');
+});
+
+buildLayerUI('toon', 'layersToon');
+buildLayerUI('crt', 'layersCrt');
+useScene();
+requestAnimationFrame(tick);
+</script>
+<script src="explain.js"></script>
+</body>
+</html>

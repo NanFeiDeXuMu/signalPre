@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animation Filter · Signal Processing Presentation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-act="intro">
+<div class="backdrop"></div>
+<div class="crt-sweep-fx" id="fxCrt"></div>
+<div class="toon-wipe-fx" id="fxToon"></div>
+
+<!-- ==================== TOP HUD CHROME ==================== -->
+<header class="hud-top">
+  <div class="hud-brand">
+    <span class="hud-dot"></span>
+    <span>Animation Filter</span>
+  </div>
+  <span class="act-pill" id="hudAct">Act I · Opening</span>
+  <div class="hud-spacer"></div>
+  <span class="hud-timer" id="hudTimer" title="Start / pause 14-min timer (T)">00:00 / 14:00</span>
+  <span class="hud-counter" id="hudCounter">01 / 14</span>
+  <button class="hud-btn" id="btnLowGpu" title="Freeze 3D / Low-GPU safe mode (L)">
+    <kbd>L</kbd> <span id="lblLowGpu">3D Live</span>
+  </button>
+  <button class="hud-btn" id="btnNotes" title="Presenter Console (S)"><kbd>S</kbd> Notes</button>
+  <button class="hud-btn" id="btnOverview" title="Slide Overview (G)"><kbd>G</kbd> Grid</button>
+  <button class="hud-btn" id="btnQA" title="Defense Q&A Bank (Q)"><kbd>Q</kbd> Q&amp;A</button>
+  <button class="hud-btn" id="btnFull" title="Fullscreen (F)"><kbd>F</kbd></button>
+</header>
+
+<!-- ==================== 1280×720 SCALED DECK STAGE ==================== -->
+<div class="viewport">
+  <main class="deck-stage" id="deck">
+
+    <!-- ================================================================
+         SLIDE 01 · COVER HERO
+         ================================================================ -->
+    <section class="slide active" id="s01" data-act="intro" data-act-label="Act I · Opening" data-title="Animation Filter" data-cn="动画滤镜：美术背后的信号处理" data-target="45">
+      <div class="s01-layout">
+        <div class="col">
+          <div><span class="hero-kicker">Signal Processing Technologies · Final Project</span></div>
+          <h1 class="hero-title">
+            <span class="grad-crt">Animation</span> <span class="grad-toon">Filter</span>
+          </h1>
+          <p class="hero-sub">
+            Game filters look like art — inside, it's signal processing.<br>
+            Real-time WebGL 2 deconstruction of <strong>8-layer Retro CRT</strong> and
+            <strong>5-layer Anime Cartoon</strong>, measured live in 2D FFT.
+          </p>
+          <div class="ctrl-row" style="margin-bottom: 18px;">
+            <button class="btn active" data-s01-mode="raw-crt">Raw vs CRT</button>
+            <button class="btn toon" data-s01-mode="raw-toon">Raw vs Cartoon</button>
+            <button class="btn" data-s01-mode="crt-both">CRT vs Both</button>
+          </div>
+          <div class="hero-byline">
+            <span><strong>Spark</strong></span>
+            <span>·</span>
+            <span>WebGL 2 + Hand-Written 2D FFT</span>
+            <span>·</span>
+            <span>Zero Libraries</span>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="split-curtain-wrap" id="s01-wrap">
+            <div class="gl-slot" id="slot-s01"></div>
+            <div class="split-handle" id="s01-handle"><div class="split-knob">⇄</div></div>
+            <div class="gl-badge" id="s01-lbl-l"><span class="live-dot"></span>RAW 3D</div>
+            <div class="gl-badge right" id="s01-lbl-r">RETRO CRT (8)</div>
+            <div class="gl-badge bottom">⇄ Drag to compare</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 02 · MOTIVATION & 13-LAYER ROADMAP
+         ================================================================ -->
+    <section class="slide" id="s02" data-act="intro" data-act-label="Act I · Opening" data-title="Opening the Filter Black Box" data-cn="项目立意与 13 层总览" data-target="90">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">01 · Motivation</div>
+          <h2 class="s-title">Opening the Filter Black Box</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="pillar-grid">
+          <div class="card crt-accent pillar-card frag" data-frag="1">
+            <div class="pillar-num">13</div>
+            <div class="card-h">Modular Signal Layers</div>
+            <p>8 CRT + 5 Cartoon. Each layer isolates one textbook operation.</p>
+          </div>
+          <div class="card toon-accent pillar-card toon frag" data-frag="2">
+            <div class="pillar-num">0</div>
+            <div class="card-h">Runtime Dependencies</div>
+            <p>Pure browser WebGL 2, custom 3D source, and hand-written radix-2 FFT.</p>
+          </div>
+          <div class="card gold-accent pillar-card gold frag" data-frag="3">
+            <div class="pillar-num">2D FFT</div>
+            <div class="card-h">Frequency Microscope</div>
+            <p>Shared-scale before/after spectra and energy ratios verify every layer.</p>
+          </div>
+        </div>
+
+        <div class="ribbon-wrap">
+          <div class="card-h">
+            <span>13-Layer Signal Processing Chain</span>
+            <div class="ctrl-row">
+              <span class="badge crt">CRT · 8 Layers</span>
+              <span class="badge toon">Cartoon · 5 Layers</span>
+            </div>
+          </div>
+          <div class="ribbon-row" id="s02-ribbon"></div>
+          <div class="ribbon-detail" id="s02-detail">
+            <span>Hover any layer to inspect its signal-processing operation.</span>
+            <span class="mono" style="color: var(--crt);">CRT First → Cartoon Second</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 03 · SYSTEM ARCHITECTURE & DUAL SOURCES
+         ================================================================ -->
+    <section class="slide" id="s03" data-act="arch" data-act-label="Act II · System Design" data-title="Ping-Pong Pipeline & Dual Sources" data-cn="乒乓渲染管线与双信号源" data-target="180">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">02 · System Design</div>
+          <h2 class="s-title">WebGL 2 Ping-Pong Pipeline &amp; Dual Sources</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <!-- Clean SVG Pipeline -->
+        <div class="pipe-svg-box">
+          <svg class="pipe-svg" viewBox="0 0 1160 144" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#6aa9ff"/>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#5fd38d"/>
+              </marker>
+              <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#f5c451"/>
+              </marker>
+            </defs>
+
+            <!-- Source -->
+            <rect x="14" y="14" width="204" height="62" rx="10" fill="#131d28" stroke="#6aa9ff" stroke-width="1.6"/>
+            <text x="116" y="40" text-anchor="middle" fill="#eef4fa" font-size="14" font-weight="700">Signal Source</text>
+            <text x="116" y="60" text-anchor="middle" fill="#90a4b8" font-size="11.5">3D MRT or 2D Image</text>
+
+            <line x1="218" y1="45" x2="274" y2="45" stroke="#5fd38d" stroke-width="2.2" class="flow-line" marker-end="url(#arrG)"/>
+
+            <!-- Cartoon -->
+            <rect x="280" y="14" width="234" height="62" rx="10" fill="#12231b" stroke="#5fd38d" stroke-width="1.6"/>
+            <text x="397" y="40" text-anchor="middle" fill="#5fd38d" font-size="14" font-weight="700">Cartoon · 5 Passes</text>
+            <text x="397" y="60" text-anchor="middle" fill="#9cc9b0" font-size="11.5" font-family="monospace">FBO[0] ⇄ FBO[1]</text>
+
+            <line x1="514" y1="45" x2="570" y2="45" stroke="#6aa9ff" stroke-width="2.2" class="flow-line" marker-end="url(#arrB)"/>
+
+            <!-- CRT -->
+            <rect x="576" y="14" width="286" height="62" rx="10" fill="#131f30" stroke="#6aa9ff" stroke-width="1.6"/>
+            <text x="719" y="40" text-anchor="middle" fill="#6aa9ff" font-size="14" font-weight="700">CRT · 8 Passes</text>
+            <text x="719" y="60" text-anchor="middle" fill="#9ec0e8" font-size="11.5" font-family="monospace">FBO[0] ⇄ FBO[1] (+ Glow)</text>
+
+            <line x1="862" y1="45" x2="922" y2="45" stroke="#6aa9ff" stroke-width="2.2" class="flow-line" marker-end="url(#arrB)"/>
+
+            <!-- Display -->
+            <rect x="928" y="14" width="216" height="62" rx="10" fill="#18202a" stroke="#eef4fa" stroke-width="1.5"/>
+            <text x="1036" y="40" text-anchor="middle" fill="#eef4fa" font-size="14" font-weight="700">Display Canvas</text>
+            <text x="1036" y="60" text-anchor="middle" fill="#90a4b8" font-size="11.5">1280×720 Real-Time</text>
+
+            <!-- G-Buffer Bypass -->
+            <path d="M 116 76 L 116 116 L 250 116 L 250 60 L 274 60" fill="none" stroke="#5fd38d" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrG)"/>
+            <text x="128" y="108" fill="#5fd38d" font-size="11" font-family="monospace">G-Buffer (n, 1/z)</text>
+
+            <!-- Explain Side-Chain -->
+            <path d="M 656 76 L 656 116 L 560 116" fill="none" stroke="#f5c451" stroke-width="1.8" class="flow-line" marker-end="url(#arrY)"/>
+            <path d="M 782 76 L 782 116 L 836 116" fill="none" stroke="#f5c451" stroke-width="1.8" class="flow-line"/>
+            <rect x="330" y="96" width="224" height="38" rx="8" fill="#211c11" stroke="#f5c451" stroke-width="1.4"/>
+            <text x="442" y="114" text-anchor="middle" fill="#f5c451" font-size="12.5" font-weight="700">Explain Side-Chain</text>
+            <text x="442" y="128" text-anchor="middle" fill="#d9c89a" font-size="10.5" font-family="monospace">512² Readback → 2D FFT</text>
+            <text x="846" y="120" fill="#d9c89a" font-size="11.5">Tap Before &amp; After any layer</text>
+          </svg>
+        </div>
+
+        <div class="grid-55-45">
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s03"></div>
+              <div class="gl-badge" id="s03-badge"><span class="live-dot"></span>3D COLOR BUFFER</div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn active" data-s03-view="color">3D Color</button>
+              <button class="btn toon" data-s03-view="normal">Normals</button>
+              <button class="btn" data-s03-view="invz">1/z Depth</button>
+              <button class="btn" data-s03-view="test">Test Pattern</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <span id="s03-info-title">Source A · Procedural 3D Scene</span>
+              <span class="badge toon" id="s03-info-tag">MRT · RGBA8</span>
+            </div>
+            <p class="lead-line" id="s03-info-en">
+              One sphere-tracing shader renders a dynamic scene purely as a live signal source.
+            </p>
+            <ul class="key-list key-divider">
+              <li><strong>Ping-Pong FBOs:</strong> Two alternating textures; disabled passes cost zero.</li>
+              <li><strong>Content-Agnostic:</strong> Swap 3D for any 2D photo — filter chain stays identical.</li>
+              <li><strong>100% Fragment Shaders:</strong> Full-screen triangle via <span class="mono">gl_VertexID</span>, zero VBOs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 04 · CRT OVERVIEW: 0 -> 8 LIVE BUILD
+         ================================================================ -->
+    <section class="slide" id="s04" data-act="crt" data-act-label="Act III · Retro CRT" data-title="Retro CRT: 0 → 8 Live Build" data-cn="CRT 效果全景：0 → 8 逐层重建" data-target="230">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">03 · Retro CRT (8 Layers)</div>
+          <h2 class="s-title">Building a Retro CRT Layer by Layer</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-60-40">
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s04"></div>
+              <div class="gl-badge" id="s04-badge"><span class="live-dot"></span>CRT 0 / 8 ACTIVE</div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn active" data-s04-src="art">Game Still</button>
+              <button class="btn" data-s04-src="test">Test Pattern</button>
+              <button class="btn toon" data-s04-src="scene">Live 3D</button>
+              <div style="flex:1;"></div>
+              <button class="btn primary" id="s04-orig">Hold: Original</button>
+            </div>
+          </div>
+
+          <div class="card crt-accent">
+            <div class="slider-group">
+              <div class="slider-head">
+                <span><strong>CRT Stack</strong></span>
+                <output id="s04-val">0 / 8</output>
+              </div>
+              <input type="range" id="s04-slider" min="0" max="8" step="1" value="0">
+            </div>
+            <div class="step-list" id="s04-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 05 · CRT 1-2: SAMPLING, ALIASING & BAYER DITHER
+         ================================================================ -->
+    <section class="slide" id="s05" data-act="crt" data-act-label="Act III · Retro CRT" data-title="CRT 1–2: Aliasing & Bayer Dither" data-cn="降采样混叠与有序抖动" data-target="295">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">04 · CRT Layers 1 &amp; 2</div>
+          <h2 class="s-title">Nyquist Aliasing &amp; Bayer Dithering</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-2">
+          <!-- LEFT: CRT 1 Pixelation & Aliasing -->
+          <div class="card crt-accent">
+            <div class="card-h">
+              <span>CRT 1 · Pixelation &amp; Aliasing</span>
+              <span class="badge crt">Zone Plate</span>
+            </div>
+            <div class="grid-2" style="gap: 10px; flex: 1;">
+              <div class="gl-frame" style="min-height: 220px;">
+                <div class="gl-slot" id="slot-s05"></div>
+                <div class="gl-badge" id="s05-badge">b = 8 · NO PREFILTER</div>
+              </div>
+              <div class="col" style="gap: 8px;">
+                <div class="plot-box" style="flex: 1;">
+                  <canvas id="s05-sinc" width="245" height="156"></canvas>
+                  <div class="plot-cap">|H(f)| = |sinc(πfb)| vs f_max</div>
+                </div>
+                <div class="eq-box" style="font-size: 13.5px; padding: 6px 10px;">
+                  <span class="math"><i>f</i><sub>max</sub> = <span class="frac"><span>1</span><span>2<i>b</i></span></span> , &nbsp;<i>H</i>(<i>f</i>) = <span class="frac"><span>sin(<i>πfb</i>)</span><span><i>πfb</i></span></span></span>
+                </div>
+              </div>
+            </div>
+            <div class="ctrl-row" style="align-items: center;">
+              <div class="slider-group" style="flex: 1;">
+                <div class="slider-head">
+                  <span>Block Size <i>b</i></span>
+                  <output id="s05-b-val">8 px</output>
+                </div>
+                <input type="range" id="s05-block" min="1" max="12" step="1" value="8">
+              </div>
+              <label class="toggle-pill" id="s05-pre-pill">
+                <input type="checkbox" id="s05-pre">
+                <span>Box Prefilter</span>
+              </label>
+            </div>
+            <div class="takeaway">Frequencies above 1/(2<i>b</i>) fold into false rings; box averaging suppresses them.</div>
+          </div>
+
+          <!-- RIGHT: CRT 2 Quantization & Bayer Dither -->
+          <div class="card crt-accent">
+            <div class="card-h">
+              <span>CRT 2 · Quantization &amp; Bayer Dither</span>
+              <span class="badge gold" id="s05-sqnr">SQNR ≈ 13.8 dB</span>
+            </div>
+            <div class="plot-box">
+              <canvas id="s05-dither-cv" width="540" height="136"></canvas>
+              <div class="plot-cap">Continuous vs Quantized Ramp · 4×4 Bayer Matrix</div>
+            </div>
+            <div class="plot-box">
+              <canvas id="s05-err-cv" width="540" height="122"></canvas>
+              <div class="plot-cap">1D Error Spectrum |E(f)|</div>
+            </div>
+            <div class="eq-box" style="font-size: 13.5px; padding: 6px 10px;">
+              <span class="math"><i>q</i> = <span class="frac"><span>⌊<i>c</i>(<i>L</i>−1) + ½ + <i>t·d</i>⌋</span><span><i>L</i>−1</span></span> , &nbsp;SQNR ≈ 6.02<i>B</i> + 1.76 dB</span>
+            </div>
+            <div class="ctrl-row">
+              <div class="slider-group" style="flex: 1;">
+                <div class="slider-head">
+                  <span>Bit Depth <i>B</i></span>
+                  <output id="s05-bits-val">2-bit (4 levels)</output>
+                </div>
+                <input type="range" id="s05-bits" min="1" max="5" step="1" value="2">
+              </div>
+              <label class="toggle-pill on" id="s05-dit-pill">
+                <input type="checkbox" id="s05-dit" checked>
+                <span>Bayer 4×4</span>
+              </label>
+            </div>
+            <div class="takeaway">Same total error — moved from low-freq banding to high-freq dots (<i>k</i>/4).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 06 · CRT 3-4: CHROMA BLUR & PHASE SHIFT
+         ================================================================ -->
+    <section class="slide" id="s06" data-act="crt" data-act-label="Act III · Retro CRT" data-title="CRT 3–4: Chroma Low-Pass & Phase Shift" data-cn="亮色分离低通与色差相位抵消" data-target="360">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">05 · CRT Layers 3 &amp; 4</div>
+          <h2 class="s-title">Chroma Low-Pass &amp; Channel Phase Shift</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-55-45">
+          <div class="col">
+            <div class="ctrl-row">
+              <button class="btn active" data-s06-tab="chroma">CRT 3 · Chroma Blur</button>
+              <button class="btn" data-s06-tab="aberr">CRT 4 · Aberration</button>
+              <div style="flex:1;"></div>
+              <button class="btn sm active" data-s06-src="test">Test</button>
+              <button class="btn sm" data-s06-src="art">Game</button>
+            </div>
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s06"></div>
+              <div class="gl-badge" id="s06-badge"><span class="live-dot"></span>CHROMA σ = 4.0 px</div>
+            </div>
+            <!-- Tab A controls -->
+            <div class="card tight" id="s06-ctrl-chroma">
+              <div class="slider-group">
+                <div class="slider-head">
+                  <span>Horizontal Gaussian <i>σ</i> (33 taps)</span>
+                  <output id="s06-sig-val">4.0 px</output>
+                </div>
+                <input type="range" id="s06-sigma" min="0" max="12" step="0.5" value="4">
+              </div>
+              <div class="eq-box" style="font-size: 13.5px; padding: 6px 10px;">
+                <span class="math"><i>Y</i> = 0.299<i>R</i> + 0.587<i>G</i> + 0.114<i>B</i> , &nbsp;<i>H</i>(<i>f</i>) = exp(−2<i>π</i>²<i>σ</i>²<i>f</i>²)</span>
+              </div>
+            </div>
+            <!-- Tab B controls -->
+            <div class="card tight" id="s06-ctrl-aberr" hidden>
+              <div class="grid-2" style="gap: 12px;">
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Radial Shift</span>
+                    <output id="s06-rad-val">4.0 px</output>
+                  </div>
+                  <input type="range" id="s06-radial" min="0" max="12" step="0.5" value="4">
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Global Shift <i>d</i></span>
+                    <output id="s06-sh-val">3.0 px</output>
+                  </div>
+                  <input type="range" id="s06-shift" min="0" max="8" step="0.5" value="3">
+                </div>
+              </div>
+              <div class="eq-box" style="font-size: 13px; padding: 6px 10px;">
+                <span class="math"><i>Y'</i>(<i>f</i>) = 0.299<i>R</i>·<i>e</i><sup>+j2<i>πfd</i></sup> + 0.587<i>G</i> + 0.114<i>B</i>·<i>e</i><sup>−j2<i>πfd</i></sup></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card crt-accent">
+            <div class="card-h">
+              <span id="s06-spec-title">2D Spectrum · Chroma (R − Y)</span>
+              <span class="badge crt">Shared dB</span>
+            </div>
+            <div class="fft-pair">
+              <div class="plot-box">
+                <canvas id="s06-before" width="222" height="222"></canvas>
+                <div class="plot-cap" id="s06-cap-b">Before · R − Y</div>
+              </div>
+              <div class="plot-box">
+                <canvas id="s06-after" width="222" height="222"></canvas>
+                <div class="plot-cap" id="s06-cap-a">After · Squeezed</div>
+              </div>
+            </div>
+            <div class="fft-stat" id="s06-stat">Computing 2D FFT...</div>
+            <div class="plot-box" style="flex: 1;">
+              <canvas id="s06-plot" width="460" height="126"></canvas>
+              <div class="plot-cap" id="s06-plot-cap">33-Tap Horizontal Gaussian Kernel</div>
+            </div>
+            <div class="takeaway" id="s06-note">Horizontal Gaussian narrows chroma bandwidth while luma stays sharp.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 07 · CRT 5: SCANLINES & MODULATION THEOREM (SHOWSTOPPER)
+         ================================================================ -->
+    <section class="slide" id="s07" data-act="crt" data-act-label="Act III · Retro CRT" data-title="CRT 5: Scanlines & Modulation Theorem" data-cn="扫描线、荧光点阵与调制定理" data-target="420">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">06 · CRT Layer 5 — Modulation Theorem</div>
+          <h2 class="s-title">Scanlines: Spectral Replicas at ±1/P</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="eq-box" style="padding: 8px 14px; flex: none;">
+          <span class="math">
+            <i>x</i>(<i>y</i>)·cos(<span class="frac"><span>2<i>πy</i></span><span><i>P</i></span></span>) &nbsp;⟷&nbsp; ½ [ <i>X</i>(<i>f</i> − <span class="frac"><span>1</span><span><i>P</i></span></span>) + <i>X</i>(<i>f</i> + <span class="frac"><span>1</span><span><i>P</i></span></span>) ]
+          </span>
+          <span class="eq-note">Spatial × Periodic = Spectral Shift</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.08fr 0.76fr 1.16fr; gap: 14px; flex: 1; min-height: 0;">
+          <!-- Col 1: Live WebGL + Controls -->
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s07"></div>
+              <div class="gl-badge" id="s07-badge"><span class="live-dot"></span>P = 4 px · COSINE</div>
+            </div>
+            <div class="card tight">
+              <div class="ctrl-row" style="margin-bottom: 4px;">
+                <button class="btn sm active" id="s07-p4">P = 4</button>
+                <button class="btn sm" id="s07-p8">P = 8</button>
+                <button class="btn sm toon" id="s07-wave-btn">Cosine</button>
+                <button class="btn sm" id="s07-src-btn">Src: Game</button>
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Period <i>P</i></span><output id="s07-p-val">4 px (±0.250)</output></div>
+                <input type="range" id="s07-period" min="2" max="16" step="1" value="4">
+              </div>
+              <div class="grid-2" style="gap: 10px;">
+                <div class="slider-group">
+                  <div class="slider-head"><span>Depth <i>a</i></span><output id="s07-d-val">0.65</output></div>
+                  <input type="range" id="s07-depth" min="0" max="1" step="0.05" value="0.65">
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>RGB Mask <i>m</i></span><output id="s07-m-val">0.30</output></div>
+                  <input type="range" id="s07-mask" min="0" max="0.8" step="0.05" value="0.3">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Col 2: Modulating Wave & Telemetry -->
+          <div class="card crt-accent">
+            <div class="card-h"><span>Modulating Wave</span></div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s07-wave" width="270" height="225"></canvas>
+              <div class="plot-cap">Scanline s(y) + RGB Mask</div>
+            </div>
+            <div class="fft-stat" id="s07-stat">
+              Waiting for live FFT...
+            </div>
+            <div class="takeaway">Double <i>P</i> → replicas halve inward. Square wave → adds ±3/<i>P</i> harmonics.</div>
+          </div>
+
+          <!-- Col 3: Twin Live 2D FFT -->
+          <div class="card crt-accent">
+            <div class="card-h">
+              <span>Live 2D Luma Spectrum</span>
+              <span class="badge toon">256² FFT</span>
+            </div>
+            <div class="fft-pair" style="flex: 1; align-items: center;">
+              <div class="plot-box">
+                <canvas id="s07-before" width="218" height="218"></canvas>
+                <div class="plot-cap">Before</div>
+              </div>
+              <div class="plot-box">
+                <canvas id="s07-after" width="218" height="218"></canvas>
+                <div class="plot-cap">After · ±1/P Replicas</div>
+              </div>
+            </div>
+            <div class="takeaway">Green rings track ±1/<i>P</i> vertical sidebands; RGB mask adds horizontal copies.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 08 · CRT 6-8: GLOW, BARREL & WHITE NOISE
+         ================================================================ -->
+    <section class="slide" id="s08" data-act="crt" data-act-label="Act III · Retro CRT" data-title="CRT 6–8: Glow, Barrel & White Noise" data-cn="可分离辉光、桶形畸变与白噪声底" data-target="450">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">07 · CRT Layers 6 – 8</div>
+          <h2 class="s-title">Separable Glow, Barrel Warp &amp; White Noise</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-3">
+          <!-- Card 1: CRT 6 Glow -->
+          <div class="card crt-accent">
+            <div class="card-h"><span>CRT 6 · Separable Glow</span><span class="badge toon">24.5× Faster</span></div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s08-sep" width="335" height="215"></canvas>
+              <div class="plot-cap">49×49 (2,401) → 49 + 49 (98 taps)</div>
+            </div>
+            <div class="eq-box" style="font-size: 13px; padding: 6px 9px;">
+              <span class="math"><i>G</i>(<i>x,y</i>) = <i>g</i>(<i>x</i>)·<i>g</i>(<i>y</i>) , &nbsp;<i>c</i><sub>out</sub> = <i>c</i> + <i>k</i>(<i>G</i>∗<i>c</i><sub>hi</sub>)</span>
+            </div>
+            <div class="takeaway">Threshold highlights + two 1D Gaussians add low-freq bloom.</div>
+          </div>
+
+          <!-- Card 2: CRT 7 Barrel -->
+          <div class="card crt-accent">
+            <div class="card-h"><span>CRT 7 · Barrel &amp; Vignette</span><span class="badge crt">Scaling Thm</span></div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s08-barrel" width="335" height="215"></canvas>
+              <div class="plot-cap">Coordinate Resampling + Radial Gain</div>
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Curvature <i>κ</i></span><output id="s08-k-val">0.20</output></div>
+              <input type="range" id="s08-curve" min="0" max="0.48" step="0.02" value="0.20">
+            </div>
+            <div class="eq-box" style="font-size: 12.5px; padding: 6px 9px;">
+              <span class="math"><b>q</b> = <b>p</b>·<span class="frac"><span>1 + <i>κ</i>‖<b>p</b>‖²</span><span>1 + <i>κ</i></span></span> , &nbsp;<i>x</i>(<i>αt</i>) ⟷ <span class="frac"><span>1</span><span>|<i>α</i>|</span></span><i>X</i>(<span class="frac"><span><i>f</i></span><span><i>α</i></span></span>)</span>
+            </div>
+            <div class="takeaway">Center zooms (↓freq); corners squeeze (↑freq) with radial dimming.</div>
+          </div>
+
+          <!-- Card 3: CRT 8 Noise -->
+          <div class="card crt-accent">
+            <div class="card-h"><span>CRT 8 · Noise &amp; Flicker</span><span class="badge gold">Wiener–Khinchin</span></div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s08-noise" width="335" height="215"></canvas>
+              <div class="plot-cap">Triangular PDF &amp; Flat White PSD</div>
+            </div>
+            <div class="eq-box" style="font-size: 12.5px; padding: 6px 9px;">
+              <span class="math"><i>n</i> = <i>u</i><sub>1</sub>+<i>u</i><sub>2</sub>−1 , &nbsp;<i>R<sub>n</sub></i>[<i>k</i>] = <span class="frac"><span><i>A</i>²</span><span>6</span></span><i>δ</i>[<i>k</i>] ⟷ <i>S<sub>n</sub></i>(<i>f</i>) = <span class="frac"><span><i>A</i>²</span><span>6</span></span></span>
+            </div>
+            <div class="takeaway">Uncorrelated pixel noise lifts all frequencies evenly; flicker scales gain.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 09 · CARTOON OVERVIEW: 0 -> 5 LIVE BUILD
+         ================================================================ -->
+    <section class="slide" id="s09" data-act="toon" data-act-label="Act IV · Anime Cartoon" data-title="Anime Cartoon: 0 → 5 Live Build" data-cn="卡通效果全景：0 → 5 逐层搭出动漫风" data-target="500">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">08 · Anime Cartoon (5 Layers)</div>
+          <h2 class="s-title">Pure Post-Processing Cartoon Pipeline</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-60-40">
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s09"></div>
+              <div class="gl-badge" id="s09-badge"><span class="live-dot"></span>CARTOON 0 / 5 · DRAG TO ORBIT</div>
+            </div>
+            <div class="ctrl-row">
+              <label class="toggle-pill" id="s09-routeB-pill">
+                <input type="checkbox" id="s09-routeB">
+                <span>Route B: In-Shader Cel Lighting</span>
+              </label>
+              <div style="flex:1;"></div>
+              <button class="btn primary" id="s09-orig">Hold: Original</button>
+            </div>
+          </div>
+
+          <div class="card toon-accent">
+            <div class="slider-group toon">
+              <div class="slider-head">
+                <span><strong>Cartoon Stack</strong></span>
+                <output id="s09-val">0 / 5</output>
+              </div>
+              <input type="range" class="toon-range" id="s09-slider" min="0" max="5" step="1" value="0">
+            </div>
+            <div class="step-list" id="s09-list"></div>
+            <ul class="key-list compact mt-auto">
+              <li><strong>Route A (Post):</strong> Frame + G-buffer — reusable across any scene or photo.</li>
+              <li><strong>Route B (Material):</strong> Hard two-tone lighting baked inside the 3D shader.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 10 · CARTOON 1-4: KUWAHARA & STYLIZATION
+         ================================================================ -->
+    <section class="slide" id="s10" data-act="toon" data-act-label="Act IV · Anime Cartoon" data-title="Cartoon 1–4: Kuwahara & Stylization" data-cn="Kuwahara 非线性保边滤波与明暗/饱和/网点" data-target="565">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">09 · Cartoon Layers 1 – 4</div>
+          <h2 class="s-title">Kuwahara Smoothing &amp; Stylization</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-55-45">
+          <!-- Left: Interactive 4-Quadrant Kuwahara Microscope -->
+          <div class="card toon-accent">
+            <div class="card-h">
+              <span>Cartoon 1 · Kuwahara Filter</span>
+              <span class="badge toon">Nonlinear</span>
+            </div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s10-kuwa" width="600" height="318" style="cursor: crosshair;"></canvas>
+              <div class="plot-cap">4 quadrants compete by variance σ² — flattest side wins</div>
+            </div>
+            <div class="eq-box toon" style="font-size: 13.5px; padding: 6px 10px;">
+              <span class="math"><i>c</i><sub>out</sub> = <b>m</b><sub><i>k</i>*</sub> , &nbsp;<i>k</i>* = argmin<sub><i>k</i></sub> <i>σ<sub>k</sub></i>²</span>
+              <span class="eq-note"><i>T</i>{<i>a</i>+<i>b</i>} ≠ <i>T</i>{<i>a</i>} + <i>T</i>{<i>b</i>}</span>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn sm toon active" id="s10-sweep-btn">Auto-Sweep: ON</button>
+              <span class="takeaway" style="flex: 1;">Edge-straddling quadrants lose by variance → edges stay sharp.</span>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Tabs for Cartoon 2, 3, 4 -->
+          <div class="card toon-accent">
+            <div class="ctrl-row">
+              <button class="btn sm toon active" data-s10-tab="bands">2 · Banding</button>
+              <button class="btn sm toon" data-s10-tab="sat">3 · Saturation</button>
+              <button class="btn sm toon" data-s10-tab="half">4 · Halftone</button>
+            </div>
+            <div class="plot-box" style="flex: 1; justify-content: center;">
+              <canvas id="s10-sub-cv" width="460" height="238"></canvas>
+              <div class="plot-cap" id="s10-sub-cap">HSV Value quantization staircase</div>
+            </div>
+            <div class="slider-group toon">
+              <div class="slider-head">
+                <span id="s10-sub-lbl">Quantization Bands <i>N</i></span>
+                <output id="s10-sub-val">3</output>
+              </div>
+              <input type="range" class="toon-range" id="s10-sub-range" min="2" max="8" step="1" value="3">
+            </div>
+            <div class="eq-box toon" id="s10-sub-eq" style="font-size: 13.5px; padding: 6px 10px;">
+              <span class="math"><i>v</i> = max(<i>R,G,B</i>), &nbsp;<i>c</i><sub>out</sub> = <i>c</i>·<span class="frac"><span><i>v<sub>q</sub></i></span><span><i>v</i></span></span> &nbsp;⇒&nbsp; <i>H, S</i> invariant</span>
+            </div>
+            <div class="takeaway" id="s10-sub-note">Uniform RGB scaling preserves Hue &amp; Saturation while creating cel bands.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 11 · CARTOON 5: GEOMETRY OUTLINES & 1/z TRICK
+         ================================================================ -->
+    <section class="slide" id="s11" data-act="toon" data-act-label="Act IV · Anime Cartoon" data-title="Cartoon 5: Geometry Outlines & 1/z" data-cn="几何描边与深度倒数 1/z 线性魔法" data-target="630">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">10 · Cartoon Layer 5</div>
+          <h2 class="s-title">Geometry Outlines: Why Laplacian Uses 1/z</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-45-55">
+          <!-- Left: Interactive z vs 1/z Perspective Plane Simulator -->
+          <div class="card toon-accent">
+            <div class="card-h">
+              <span>Why Inverse Depth 1/z?</span>
+              <div class="ctrl-row">
+                <span class="badge warn">∇²z ≠ 0</span>
+                <span class="badge toon">∇²(1/z) = 0</span>
+              </div>
+            </div>
+            <div class="plot-box" style="flex: 1;">
+              <canvas id="s11-invz" width="490" height="288"></canvas>
+              <div class="plot-cap">Laplacian [+1, −2, +1] across slanted ground + silhouette</div>
+            </div>
+            <div class="eq-box toon" style="font-size: 13.5px; padding: 6px 10px;">
+              <span class="math"><span class="frac"><span>1</span><span><i>z</i></span></span> = <span class="frac"><span><i>N<sub>x</sub>x<sub>s</sub></i> + <i>N<sub>y</sub>y<sub>s</sub></i> + <i>N<sub>z</sub></i></span><span><i>D</i></span></span></span>
+              <span class="eq-note">Linear on perspective planes</span>
+            </div>
+            <div class="takeaway">Linear on flat ground → zero false edges; fires only at true silhouettes.</div>
+          </div>
+
+          <!-- Right: Live 3D 4-Mode Outline Comparator -->
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s11"></div>
+              <div class="gl-badge" id="s11-badge"><span class="live-dot"></span>GEOMETRY INK (NORMAL + 1/z)</div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn toon active" data-s11-mode="geo">Geometry Ink</button>
+              <button class="btn warn" data-s11-mode="luma">Luma Fallback</button>
+              <button class="btn toon" data-s11-mode="nsobel">Normal Sobel</button>
+              <button class="btn" data-s11-mode="dlap">1/z Laplacian</button>
+            </div>
+            <div class="card tight">
+              <div class="takeaway" id="s11-desc">
+                <strong>Geometry Ink:</strong> Normal Sobel catches creases; 1/z Laplacian catches silhouettes cleanly.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 12 · EXPLAIN PANEL: HAND-WRITTEN 2D FFT & HANN WINDOW
+         ================================================================ -->
+    <section class="slide" id="s12" data-act="verify" data-act-label="Act V · FFT & Verification" data-title="Spectral Engine: 2D FFT & Hann Window" data-cn="原理面板内部：手写基-2 FFT 与加窗" data-target="680">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">11 · Explain Panel Engine</div>
+          <h2 class="s-title">Hand-Written Radix-2 2D FFT &amp; Hann Window</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-55-45">
+          <!-- Left: Live Hann Window ON/OFF Leakage Experiment -->
+          <div class="card gold-accent">
+            <div class="card-h">
+              <span>Live Spectral Leakage Experiment</span>
+              <span class="badge gold" id="s12-win-badge">HANN WINDOW: ON</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 0.72fr 1.28fr; gap: 12px; flex: 1; align-items: center;">
+              <div class="col" style="height: 100%;">
+                <div class="gl-frame" style="flex: 1;">
+                  <div class="gl-slot" id="slot-s12"></div>
+                  <div class="gl-badge">INPUT PATCH</div>
+                </div>
+                <div class="plot-box">
+                  <canvas id="s12-win-curve" width="210" height="88"></canvas>
+                  <div class="plot-cap" id="s12-win-cap">Hann taper to 0</div>
+                </div>
+              </div>
+              <div class="plot-box" style="height: 100%; justify-content: center;">
+                <canvas id="s12-fft" width="335" height="335"></canvas>
+                <div class="plot-cap" id="s12-fft-cap">2D Magnitude Spectrum (dashed f = 1/8)</div>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn warn" id="s12-rect-btn">Rectangular (OFF)</button>
+              <button class="btn toon active" id="s12-hann-btn">Hann Window (ON)</button>
+              <div style="flex:1;"></div>
+              <button class="btn sm" id="s12-src-toggle">Game / Test</button>
+            </div>
+          </div>
+
+          <!-- Right: 5-Stage FFT Pipeline & Live Direct DFT Verification -->
+          <div class="col">
+            <div class="card" style="flex: 1;">
+              <div class="card-h"><span>5-Stage Spectral Pipeline</span></div>
+              <div class="step-list">
+                <div class="step-item on"><span class="step-num">1</span><div class="step-name">Center Crop (512² still / 256² live)</div><span class="step-tag">~25 ms</span></div>
+                <div class="step-item on"><span class="step-num">2</span><div class="step-name">Extract Y or R−Y &amp; Remove Mean</div><span class="step-tag">Zero DC</span></div>
+                <div class="step-item on"><span class="step-num">3</span><div class="step-name">Multiply 2D Hann Window</div><span class="step-tag">No Cross</span></div>
+                <div class="step-item on"><span class="step-num">4</span><div class="step-name">Separable Radix-2 Cooley–Tukey FFT</div><span class="step-tag">O(N² log N)</span></div>
+                <div class="step-item on"><span class="step-num">5</span><div class="step-name">Shared-Scale dB Map &amp; HF Energy</div><span class="step-tag">f &gt; 1/8</span></div>
+              </div>
+            </div>
+
+            <div class="card toon-accent">
+              <div class="card-h">
+                <span>Numerical Accuracy Check</span>
+                <button class="btn sm primary" id="s12-dft-btn">Verify FFT vs DFT</button>
+              </div>
+              <div class="fft-stat" id="s12-dft-out">
+                Verify hand-written radix-2 FFT against exact O(N²) DFT (&lt; 1e-13).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 13 · VERIFICATION, RESULTS & UNIFIED MAP
+         ================================================================ -->
+    <section class="slide" id="s13" data-act="verify" data-act-label="Act V · FFT & Verification" data-title="Verification, Results & Unified Map" data-cn="16 项零误差自检、实测与定理大一统" data-target="765">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">12 · Results &amp; Synthesis</div>
+          <h2 class="s-title">Verification, Measured Results &amp; Unified Map</h2>
+        </div>
+      </div>
+      <div class="s-body" style="gap: 11px;">
+        <div class="grid-55-45" style="flex: 1.18;">
+          <!-- Left: LIVE GPU 16-Case Self-Test -->
+          <div class="card toon-accent">
+            <div class="card-h">
+              <span>Live GPU Identity Self-Test (16 Cases)</span>
+              <button class="btn sm primary" id="s13-run-btn">▶ Run</button>
+            </div>
+            <div class="selftest-grid" id="s13-grid"></div>
+            <div class="ctrl-row mt-auto" style="justify-content: space-between;">
+              <span class="hint-bar" id="s13-status">Zero-effect params → 0 differing pixels</span>
+              <span class="badge toon">~9 ms @ 720p · RTX 5070 Ti</span>
+            </div>
+            <div id="slot-s13" style="position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;"></div>
+          </div>
+
+          <!-- Right: Table 3 Quantitative Measured vs Theory -->
+          <div class="card crt-accent">
+            <div class="card-h">
+              <span>Measured vs Theory</span>
+              <span class="badge crt">Report Table 3</span>
+            </div>
+            <div class="col" style="gap: 11px; justify-content: center; flex: 1;" id="s13-metrics">
+              <div class="metric-row" data-b="9.4" data-a="41.9">
+                <div><strong>Scanlines</strong><div class="metric-sub">HF share</div></div>
+                <div class="metric-bar-bg"><div class="metric-bar-before" style="width:9.4%"></div><div class="metric-bar-after" style="width:0%"></div></div>
+                <div class="mono" style="text-align:right; color: var(--crt);">9.4% → <b>41.9%</b></div>
+              </div>
+              <div class="metric-row" data-b="40" data-a="4">
+                <div><strong>Chroma Blur</strong><div class="metric-sub">Chroma HF</div></div>
+                <div class="metric-bar-bg"><div class="metric-bar-before" style="width:40%"></div><div class="metric-bar-after" style="width:0%"></div></div>
+                <div class="mono" style="text-align:right; color: var(--toon);">4.0% → <b>0.4%</b></div>
+              </div>
+              <div class="metric-row" data-b="58.6" data-a="5.3">
+                <div><strong>Kuwahara</strong><div class="metric-sub">Test HF</div></div>
+                <div class="metric-bar-bg"><div class="metric-bar-before" style="width:58.6%"></div><div class="metric-bar-after" style="width:0%"></div></div>
+                <div class="mono" style="text-align:right; color: var(--toon);">58.6% → <b>5.3%</b></div>
+              </div>
+              <div class="metric-row" data-b="9.4" data-a="18.3">
+                <div><strong>Outline Ink</strong><div class="metric-sub">HF share</div></div>
+                <div class="metric-bar-bg"><div class="metric-bar-before" style="width:9.4%"></div><div class="metric-bar-after" style="width:0%"></div></div>
+                <div class="mono" style="text-align:right; color: var(--crt);">9.4% → <b>18.3%</b></div>
+              </div>
+              <div class="metric-row" data-b="50" data-a="89">
+                <div><strong>Sat ×1.35</strong><div class="metric-sub">Theory 1.82×</div></div>
+                <div class="metric-bar-bg"><div class="metric-bar-before" style="width:50%"></div><div class="metric-bar-after" style="width:0%"></div></div>
+                <div class="mono" style="text-align:right; color: var(--gold);">1.00× → <b>1.78×</b></div>
+              </div>
+            </div>
+            <div class="takeaway">All 5 match theory (Sat 1.78× vs 1.82× from [0,1] clamping).</div>
+          </div>
+        </div>
+
+        <!-- Bottom: Interactive 7-Theorem Unified Map -->
+        <div class="card tight gold-accent" style="flex: none;">
+          <div class="card-h" style="font-size: 13px;">
+            <span>Grand Synthesis · 13 Layers → 7 Signal-Processing Dualities</span>
+            <span class="mono" id="s13-map-note" style="font-size: 11px; color: var(--gold);">Hover any duality</span>
+          </div>
+          <div class="map-grid" id="s13-map"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE 14 · GRAND FINALE & CONCLUSION
+         ================================================================ -->
+    <section class="slide" id="s14" data-act="intro" data-act-label="Act VI · Finale" data-title="Live Finale: Anime on Retro TV" data-cn="终场实景演示与总结" data-target="840">
+      <div class="s-head">
+        <div>
+          <div class="s-kicker">13 · Live Finale &amp; Conclusion</div>
+          <h2 class="s-title">Anime on Retro TV — All 13 Layers Live</h2>
+        </div>
+      </div>
+      <div class="s-body">
+        <div class="grid-60-40">
+          <div class="col">
+            <div class="gl-frame">
+              <div class="gl-slot" id="slot-s14"></div>
+              <div class="gl-badge" id="s14-badge"><span class="live-dot"></span>ANIME ON RETRO TV · ALL 13 LIVE</div>
+              <div class="gl-badge right" id="s14-fps">60 FPS</div>
+            </div>
+            <div class="ctrl-row">
+              <button class="btn" data-s14-preset="raw">Raw 3D</button>
+              <button class="btn" data-s14-preset="crt">CRT (8)</button>
+              <button class="btn toon" data-s14-preset="toon">Cartoon (5)</button>
+              <button class="btn primary active" data-s14-preset="both">All 13 Layers</button>
+              <div style="flex:1;"></div>
+              <a class="btn sm" href="app/index.html" target="_blank" style="text-decoration:none;">Open App ↗</a>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="card toon-accent">
+              <div class="card-h"><span>Key Takeaway</span></div>
+              <p class="lead-line">
+                Two iconic styles reduce to <strong>13 textbook signal-processing stages</strong> — content-agnostic, real-time, and verifiable in 2D FFT.
+              </p>
+            </div>
+
+            <div class="card warn-accent">
+              <div class="card-h"><span>Limitations &amp; Next Steps</span></div>
+              <ul class="key-list compact">
+                <li>Benchmarked on one GPU (RTX 5070 Ti); test integrated GPUs.</li>
+                <li>No 3D anti-aliasing; 2D images fall back to luma outlines.</li>
+                <li>Use test pattern for exact repeatable spectral stats.</li>
+              </ul>
+            </div>
+
+            <div class="card tight">
+              <div class="card-h"><span>Generative AI Disclosure</span><span class="badge">Transparent</span></div>
+              <p style="font-size: 12.5px;">Code and initial report draft assisted by Claude under author's direction.</p>
+            </div>
+
+            <div class="finale-thanks mt-auto">Thank You!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ==================== BOTTOM PACING BAR ==================== -->
+<div class="hud-progress">
+  <div class="hud-progress-slide" id="progSlide" style="width: 7.14%"></div>
+  <div class="hud-progress-time" id="progTime" style="left: 0%"></div>
+</div>
+
+<!-- ==================== SLIDE OVERVIEW MODAL (G) ==================== -->
+<div class="modal-backdrop" id="modalOverview" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3>Slide Overview <span class="s-title-cn">Click any slide · Esc to close</span></h3>
+      <button class="btn sm" id="closeOverview">Close ✕</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+</div>
+
+<!-- ==================== DEFENSE Q&A DRAWER (Q) ==================== -->
+<div class="modal-backdrop" id="modalQA" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3>Defense Q&amp;A Bank <span class="s-title-cn">答辩高频问题速查卡 · Esc to close</span></h3>
+      <button class="btn sm" id="closeQA">Close ✕</button>
+    </div>
+    <div class="qa-grid" id="qaGrid"></div>
+  </div>
+</div>
+
+<!-- Classic scripts (100% offline, works under file://) -->
+<script src="app/toon-and-scene.js"></script>
+<script src="sample-art.js"></script>
+<script src="fft.js"></script>
+<script src="engine.js"></script>
+<script src="demos.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
